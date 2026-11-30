@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="FIXIT AI Smart Campus Maintenance Reporting System">
+
+    <title>Sign In | FIXIT AI</title>
+
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/auth.css">
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+
+<body>
+
+    <main class="auth-layout">
+
+        <!-- Branding Panel -->
+
+        <section class="brand-panel">
+
+            <div class="brand-logo">
+
+                <div class="logo-icon">
+                    <i data-lucide="wrench"></i>
+                </div>
+
+                <div>
+                    <h2>FIXIT AI</h2>
+                    <p>Smart Campus Maintenance</p>
+                </div>
+
+            </div>
+
+            <div class="brand-content">
+
+                <div class="brand-tag">
+                    <i data-lucide="sparkles"
+                       style="width:16px;height:16px"></i>
+
+                    AI-Powered Maintenance
+                </div>
+
+                <h1>
+                    Report smarter.
+                    <br>
+                    <span>Fix faster.</span>
+                </h1>
+
+                <p class="brand-description">
+                    Help create a safer, cleaner, and better
+                    campus by reporting maintenance concerns
+                    through one intelligent platform.
+                </p>
+
+                <div class="feature-list">
+
+                    <div class="feature-item">
+
+                        <div class="feature-icon">
+                            <i data-lucide="clipboard-pen"></i>
+                        </div>
+
+                        <div>
+                            <h4>Easy Reporting</h4>
+                            <p>
+                                Submit campus maintenance
+                                concerns in minutes.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="feature-item">
+
+                        <div class="feature-icon">
+                            <i data-lucide="brain-circuit"></i>
+                        </div>
+
+                        <div>
+                            <h4>AI-Assisted Classification</h4>
+                            <p>
+                                Intelligent category and
+                                priority recommendations.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="feature-item">
+
+                        <div class="feature-icon">
+                            <i data-lucide="activity"></i>
+                        </div>
+
+                        <div>
+                            <h4>Report Tracking</h4>
+                            <p>
+                                Monitor your reports from
+                                submission to resolution.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <footer class="brand-footer">
+                Cebu Technological University — Main Campus
+                <br>
+                Smart Campus Maintenance Reporting System
+            </footer>
+
+        </section>
+
+        <!-- Login Panel -->
+
+        <section class="auth-panel">
+
+            <div class="auth-container">
+
+                <div class="auth-heading">
+                    <h1>Welcome back</h1>
+                    <p>Sign in to your FIXIT AI account.</p>
+                </div>
+
+                <div id="authMessage"
+                     class="alert hidden"
+                     role="alert">
+                </div>
+
+                <form id="loginForm">
+
+                    <div class="form-group">
+
+                        <label for="email">
+                            Email address
+                        </label>
+
+                        <div class="input-wrapper">
+
+                            <i data-lucide="mail"></i>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                class="form-control"
+                                placeholder="Enter your email"
+                                autocomplete="email"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+                        <div class="input-wrapper">
+
+                            <i data-lucide="lock-keyhole"></i>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                class="form-control"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-target="password"
+                                aria-label="Show password"
+                            >
+                                <i data-lucide="eye"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="auth-options">
+
+                        <a href="#" id="forgotPassword">
+                            Forgot password?
+                        </a>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="loginButton"
+                        class="btn btn-primary btn-block auth-submit"
+                    >
+                        Sign in
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+
+                </form>
+
+                <div class="auth-divider">
+                    NEW TO FIXIT AI?
+                </div>
+
+                <p class="auth-switch">
+                    Don't have an account?
+
+                    <a href="/pages/register.html">
+                        Create an account
+                    </a>
+                </p>
+
+                <div class="security-note">
+                    <i data-lucide="shield-check"></i>
+                    Campus maintenance portal
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script type="module" src="/js/auth.js"></script>
+
+</body>
+</html>

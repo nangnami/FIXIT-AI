@@ -1,0 +1,761 @@
+import { randomUUID } from "node:crypto";
+
+import {
+    supabaseAdmin
+} from "../services/supabase.js";
+// ===================================
+// INPUT VALIDATION
+// ===================================
+
+function normalizeText(value) {
+    return typeof value === "string"
+        ? value.trim()
+        : "";
+}
+
+function validOptionalText(value, maxLength) {
+
+    return value === undefined ||
+        value === null ||
+        (
+            typeof value === "string" &&
+            value.trim().length <= maxLength
+        );
+
+}
+
+// ===================================
+// SUBMIT MAINTENANCE REPORT
+// ===================================
+
+export async function submitReport(req, res) {
+
+    try {
+
+        const {
+            title,
+            description,
+            building,
+            floor,
+            room,
+            locationDetails
+        } = req.body || {};
+
+        const cleanTitle = normalizeText(title);
+
+        const cleanDescription =
+            normalizeText(description);
+
+        const cleanBuilding =
+            normalizeText(building);
+
+        // Validate title
+
+        if (
+            cleanTitle.length < 3 ||
+            cleanTitle.length > 150
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message:
+                    "Report title must contain 3 to 150 characters."
+            });
+
+        }
+
+        // Validate description
+
+        if (
+            cleanDescription.length < 10 ||
+            cleanDescription.length > 5000
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message:
+                    "Description must contain 10 to 5000 characters."
+            });
+
+        }
+
+        // Validate building
+
+        if (
+            !cleanBuilding ||
+            cleanBuilding.length > 150
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message:
+                    "Please provide a valid building or location."
+            });
+
+        }
+
+        // Validate optional location fields
+
+        if (
+            !validOptionalText(floor, 100) ||
+            !validOptionalText(room, 100) ||
+            !validOptionalText(locationDetails, 1000)
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message:
+                    "Additional location information is invalid or too long."
+            });
+
+        }
+
+        // ===================================
+        // SUBMIT THROUGH SUPABASE RPC
+        // ===================================
+
+        const { data, error } =
+            await req.supabase.rpc(
+                "submit_maintenance_report",
+                {
+                    p_title: cleanTitle,
+
+                    p_description: cleanDescription,
+
+                    p_building: cleanBuilding,
+
+                    p_floor:
+                        normalizeText(floor) || null,
+
+                    p_room:
+                        normalizeText(room) || null,
+
+                    p_location_details:
+                        normalizeText(locationDetails) || null
+                }
+            );
+
+        if (error) {
+
+            console.error(
+                "Report submission error:",
+                error.message
+            );
+
+            return res.status(500).json({
+                success: false,
+                message:
+                    "Unable to submit your maintenance report."
+            });
+
+        }
+
+        if (!data?.success) {
+
+            return res.status(400).json({
+                success: false,
+                message:
+                    data?.message ||
+                    "Report submission failed."
+            });
+
+        }
+
+        res.set("Cache-Control", "no-store");
+
+        return res.status(201).json({
+
+            success: true,
+
+            message:
+                "Maintenance report submitted successfully.",
+
+            report: {
+
+                report_id: data.report_id,
+
+                report_number: data.report_number,
+
+                status: data.status,
+
+                ai_status: data.ai_status
+
+            }
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Unexpected submission error:",
+            error.message
+        );
+
+        return res.status(500).json({
+            success: false,
+            message:
+                "An unexpected error occurred while submitting the report."
+        });
+
+    }
+
+}
+
+// ===================================
+// GET MY REPORTS
+// ===================================
+
+export async function getMyReports(req, res) {
+
+    try {
+
+        const requestedPage =
+            Number(req.query.page || 1);
+
+        const requestedLimit =
+            Number(req.query.limit || 10);
+
+        const page =
+            Number.isSafeInteger(requestedPage) &&
+            requestedPage > 0 &&
+            requestedPage <= 100000
+                ? requestedPage
+                : 1;
+
+        const limit =
+            Number.isSafeInteger(requestedLimit) &&
+            requestedLimit > 0
+                ? Math.min(requestedLimit, 50)
+                : 10;
+
+        const status =
+            normalizeText(req.query.status);
+
+        const search =
+            normalizeText(req.query.search);
+
+        const allowedStatuses = [
+            "Pending",
+            "In Progress",
+            "Resolved"
+        ];
+
+        if (
+            status &&
+            !allowedStatuses.includes(status)
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid report status."
+            });
+
+        }
+
+        if (search.length > 100) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Search must not exceed 100 characters."
+            });
+
+        }
+
+        const from = (page - 1) * limit;
+
+        const to = from + limit - 1;
+
+        const db = req.supabase;
+
+        // ===================================
+        // PERSONAL REPORT STATISTICS
+        // ===================================
+
+        function countReports(reportStatus = null) {
+
+            let query = db
+                .from("maintenance_reports")
+                .select("report_id", {
+                    count: "exact",
+                    head: true
+                })
+                .eq("reported_by", req.user.id);
+
+            if (reportStatus) {
+
+                query = query.eq(
+                    "status",
+                    reportStatus
+                );
+
+            }
+
+            return query;
+
+        }
+
+        const [
+            totalResult,
+            pendingResult,
+            progressResult,
+            resolvedResult
+        ] = await Promise.all([
+
+            countReports(),
+
+            countReports("Pending"),
+
+            countReports("In Progress"),
+
+            countReports("Resolved")
+
+        ]);
+
+        const statisticsError = [
+
+            totalResult,
+            pendingResult,
+            progressResult,
+            resolvedResult
+
+        ].find(result => result.error);
+
+        if (statisticsError) {
+
+            throw statisticsError.error;
+
+        }
+
+        // ===================================
+        // REPORT LIST
+        // ===================================
+
+        let query = db
+
+            .from("maintenance_reports")
+
+            .select(`
+                report_id,
+                report_number,
+                title,
+                building,
+                floor,
+                room,
+                status,
+                priority,
+                ai_priority,
+                ai_status,
+                photo_path,
+                created_at,
+                updated_at
+            `, {
+                count: "exact"
+            })
+
+            .eq("reported_by", req.user.id);
+
+        // Status filter
+
+        if (status) {
+
+            query = query.eq("status", status);
+
+        }
+
+        // Search filter
+
+        if (search) {
+
+            // Remove PostgREST filter delimiters
+            // and wildcard characters.
+
+            const safeSearch = search
+
+                .replace(/[(),."\\%_*]/g, " ")
+
+                .replace(/\s+/g, " ")
+
+                .trim();
+
+            if (safeSearch) {
+
+                query = query.or(
+                    `report_number.ilike.%${safeSearch}%,` +
+                    `title.ilike.%${safeSearch}%,` +
+                    `building.ilike.%${safeSearch}%`
+                );
+
+            }
+
+        }
+
+        const { data, error, count } =
+            await query
+
+                .order("created_at", {
+                    ascending: false
+                })
+
+                .order("report_id", {
+                    ascending: false
+                })
+
+                .range(from, to);
+
+        if (error) {
+
+            throw error;
+
+        }
+
+        // Return photo indicator instead of
+        // exposing storage paths in the list.
+
+        const reports = (data || []).map(report => {
+
+            const {
+                photo_path,
+                ...reportData
+            } = report;
+
+            return {
+
+                ...reportData,
+
+                has_photo: Boolean(photo_path)
+
+            };
+
+        });
+
+        res.set("Cache-Control", "no-store");
+
+        return res.status(200).json({
+
+            success: true,
+
+            statistics: {
+
+                total: totalResult.count ?? 0,
+
+                pending: pendingResult.count ?? 0,
+
+                inProgress: progressResult.count ?? 0,
+
+                resolved: resolvedResult.count ?? 0
+
+            },
+
+            reports,
+
+            pagination: {
+
+                page,
+
+                limit,
+
+                total: count ?? 0,
+
+                totalPages:
+                    Math.ceil((count ?? 0) / limit)
+
+            }
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "My Reports error:",
+            error.message
+        );
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: "Unable to retrieve reports."
+
+        });
+
+    }
+
+}
+// ===================================
+// VERIFY IMAGE SIGNATURE
+// ===================================
+
+function detectImageType(buffer) {
+
+    if (buffer.length < 12) return null;
+
+    // JPEG
+
+    if (
+        buffer[0] === 0xff &&
+        buffer[1] === 0xd8 &&
+        buffer[2] === 0xff
+    ) {
+
+        return {
+            extension: "jpg",
+            mime: "image/jpeg"
+        };
+
+    }
+
+    // PNG
+
+    const pngSignature =
+        Buffer.from([
+            137, 80, 78, 71,
+            13, 10, 26, 10
+        ]);
+
+    if (
+        buffer.subarray(0, 8)
+            .equals(pngSignature)
+    ) {
+
+        return {
+            extension: "png",
+            mime: "image/png"
+        };
+
+    }
+
+    // WebP
+
+    if (
+        buffer.toString("ascii", 0, 4) === "RIFF" &&
+        buffer.toString("ascii", 8, 12) === "WEBP"
+    ) {
+
+        return {
+            extension: "webp",
+            mime: "image/webp"
+        };
+
+    }
+
+    return null;
+
+}
+
+// ===================================
+// ATTACH REPORT PHOTO
+// ===================================
+
+export async function attachPhoto(req, res) {
+
+    let uploadedPath = null;
+
+    try {
+
+        const reportId = req.params.reportId;
+
+        const uuidPattern =
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+        if (!uuidPattern.test(reportId)) {
+
+            return res.status(400).json({
+
+                success: false,
+
+                message: "Invalid report ID."
+
+            });
+
+        }
+
+        const imageType =
+            detectImageType(req.file.buffer);
+
+        if (
+            !imageType ||
+            imageType.mime !== req.file.mimetype
+        ) {
+
+            return res.status(400).json({
+
+                success: false,
+
+                message: "Invalid image file."
+
+            });
+
+        }
+
+        // Verify report ownership
+
+        const { data: report, error: reportError } =
+            await req.supabase
+
+                .from("maintenance_reports")
+
+                .select(`
+                    report_id,
+                    reported_by,
+                    status,
+                    photo_path,
+                    reviewed_at
+                `)
+
+                .eq("report_id", reportId)
+
+                .eq("reported_by", req.user.id)
+
+                .maybeSingle();
+
+        if (reportError) {
+
+            throw reportError;
+
+        }
+
+        if (!report) {
+
+            return res.status(404).json({
+
+                success: false,
+
+                message: "Report not found."
+
+            });
+
+        }
+
+        if (
+            report.status !== "Pending" ||
+            report.reviewed_at ||
+            report.photo_path
+        ) {
+
+            return res.status(409).json({
+
+                success: false,
+
+                message:
+                    "This report cannot accept another photo."
+
+            });
+
+        }
+
+        // Generate unique private storage path
+
+        const filePath =
+            `${req.user.id}/${reportId}/${randomUUID()}.${imageType.extension}`;
+
+        // Upload using authenticated user permissions
+
+        const { error: uploadError } =
+            await req.supabase.storage
+
+                .from("maintenance-photos")
+
+                .upload(filePath, req.file.buffer, {
+
+                    contentType: imageType.mime,
+
+                    upsert: false
+
+                });
+
+        if (uploadError) {
+
+            throw uploadError;
+
+        }
+
+        uploadedPath = filePath;
+
+        // Link photo to report
+
+        const { data, error: attachError } =
+            await req.supabase.rpc(
+
+                "attach_report_photo",
+
+                {
+
+                    p_report_id: reportId,
+
+                    p_photo_path: filePath
+
+                }
+
+            );
+
+        if (attachError || !data?.success) {
+
+            throw new Error(
+                attachError?.message ||
+                data?.message ||
+                "Unable to attach photo."
+            );
+
+        }
+
+        uploadedPath = null;
+
+        return res.status(200).json({
+
+            success: true,
+
+            message: "Photo attached successfully."
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Photo attachment error:",
+            error.message
+        );
+
+        // Clean up unlinked uploads
+
+        if (uploadedPath) {
+
+            const { data: linked, error: checkError } =
+                await supabaseAdmin
+                    .from("maintenance_reports")
+                    .select("report_id")
+                    .eq("photo_path", uploadedPath)
+                    .maybeSingle();
+
+            if (!checkError && !linked) {
+
+                const { error: cleanupError } =
+                    await supabaseAdmin.storage
+
+                        .from("maintenance-photos")
+
+                        .remove([uploadedPath]);
+
+                if (cleanupError) {
+
+                    console.error(
+                        "Photo cleanup failed:",
+                        cleanupError.message
+                    );
+
+                }
+
+            }
+
+        }
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: "Unable to attach the photo."
+
+        });
+
+    }
+
+}

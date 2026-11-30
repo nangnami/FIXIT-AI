@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | FIXIT AI</title>
+
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+</head>
+
+<body>
+
+    <div id="pageLoading" class="page-loading">
+        <div class="loading-content">
+            <i data-lucide="loader-circle"
+               class="spinner"></i>
+            <span>Loading dashboard...</span>
+        </div>
+    </div>
+
+    <div id="appLayout" class="app-layout hidden">
+
+        <aside id="appSidebar"
+               class="app-sidebar">
+        </aside>
+
+        <div id="sidebarOverlay"
+             class="sidebar-overlay">
+        </div>
+
+        <main class="app-main">
+
+            <header id="appHeader"
+                    class="app-header">
+            </header>
+
+            <div class="app-content">
+
+                <!-- Welcome banner -->
+
+                <section class="welcome-banner">
+
+                    <div class="welcome-content">
+
+                        <div class="welcome-label">
+                            <i data-lucide="shield-check"></i>
+                            <span id="welcomeRole"></span>
+                        </div>
+
+                        <h2 id="welcomeTitle">
+                            Welcome back!
+                        </h2>
+
+                        <p id="welcomeDescription"></p>
+
+                        <button id="welcomeAction"
+                                class="welcome-action"
+                                disabled
+                                title="Coming soon">
+                        </button>
+
+                    </div>
+
+                </section>
+
+                <!-- Report statistics -->
+
+                <section>
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h2>Report Overview</h2>
+                            <p id="statisticsDescription"></p>
+                        </div>
+
+                    </div>
+
+                    <div id="reportStats"
+                         class="stats-grid">
+                    </div>
+
+                </section>
+
+                <!-- Recent reports and overview -->
+
+                <div class="dashboard-grid">
+
+                    <section class="dashboard-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Recent Reports</h2>
+                                <p>Latest maintenance concerns</p>
+                            </div>
+
+                            <i data-lucide="clipboard-list"></i>
+                        </div>
+
+                        <div id="recentReports"></div>
+
+                    </section>
+
+                    <section class="dashboard-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Report Status</h2>
+                                <p>Maintenance progress</p>
+                            </div>
+                        </div>
+
+                        <div id="statusOverview"
+                             class="panel-body">
+                        </div>
+
+                    </section>
+
+                </div>
+
+                <!-- Administrator statistics -->
+
+                <section id="adminSection"
+                         class="hidden">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>User Overview</h2>
+                            <p>System account statistics</p>
+                        </div>
+                    </div>
+
+                    <div id="userStats"
+                         class="stats-grid admin-grid">
+                    </div>
+
+                </section>
+
+                <footer class="dashboard-footer">
+                    FIXIT AI &copy; 2026 —
+                    Cebu Technological University
+                    Main Campus
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script type="module"
+            src="/js/dashboard.js"></script>
+
+</body>
+</html>

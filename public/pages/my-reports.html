@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Reports | FIXIT AI</title>
+
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/reports.css">
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+</head>
+
+<body>
+
+    <div id="pageLoading" class="page-loading">
+
+        <div class="loading-content">
+
+            <i data-lucide="loader-circle"
+               class="spinner"></i>
+
+            Loading...
+
+        </div>
+
+    </div>
+
+    <div id="appLayout" class="app-layout hidden">
+
+        <aside id="appSidebar"
+               class="app-sidebar"></aside>
+
+        <div id="sidebarOverlay"
+             class="sidebar-overlay"></div>
+
+        <main class="app-main">
+
+            <header id="appHeader"
+                    class="app-header"></header>
+
+            <div class="app-content">
+
+                <!-- PAGE HEADING -->
+
+                <div class="reports-heading">
+
+                    <div>
+
+                        <h1>My Reports</h1>
+
+                        <p>
+                            View and track your submitted
+                            maintenance concerns.
+                        </p>
+
+                    </div>
+
+                    <a href="/pages/submit-report.html"
+                       class="btn btn-primary">
+
+                        <i data-lucide="plus"></i>
+
+                        New Report
+
+                    </a>
+
+                </div>
+
+                <!-- STATISTICS -->
+
+                <div id="myReportStats"
+                     class="stats-grid"></div>
+
+                <!-- REPORT LIST -->
+
+                <section class="report-card">
+
+                    <div class="report-list-heading">
+
+                        <div>
+
+                            <h2>Submitted Reports</h2>
+
+                            <p>
+                                Manage and monitor your
+                                maintenance requests.
+                            </p>
+
+                        </div>
+
+                        <button
+                            id="refreshReports"
+                            class="btn btn-secondary"
+                            type="button"
+                            title="Refresh reports"
+                            aria-label="Refresh reports"
+                        >
+
+                            <i data-lucide="refresh-cw"></i>
+
+                            Refresh
+
+                        </button>
+
+                    </div>
+
+                    <!-- SEARCH -->
+
+                    <div class="report-toolbar">
+
+                        <div class="report-search">
+
+                            <i data-lucide="search"></i>
+
+                            <input
+                                id="searchInput"
+                                type="search"
+                                maxlength="100"
+                                placeholder="Search report number, title, or location..."
+                                aria-label="Search reports"
+                            >
+
+                        </div>
+
+                        <div class="page-size-control">
+
+                            <label for="pageSize">
+                                Show
+                            </label>
+
+                            <select id="pageSize">
+
+                                <option value="5">5</option>
+
+                                <option value="10" selected>
+                                    10
+                                </option>
+
+                                <option value="20">20</option>
+
+                                <option value="50">50</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- STATUS FILTERS -->
+
+                    <div class="report-tabs"
+                         aria-label="Filter reports by status">
+
+                        <button
+                            class="report-tab active"
+                            data-status=""
+                            aria-pressed="true"
+                        >
+                            All Reports
+                        </button>
+
+                        <button
+                            class="report-tab"
+                            data-status="Pending"
+                            aria-pressed="false"
+                        >
+                            Pending
+                        </button>
+
+                        <button
+                            class="report-tab"
+                            data-status="In Progress"
+                            aria-pressed="false"
+                        >
+                            In Progress
+                        </button>
+
+                        <button
+                            class="report-tab"
+                            data-status="Resolved"
+                            aria-pressed="false"
+                        >
+                            Resolved
+                        </button>
+
+                    </div>
+
+                    <!-- ERROR MESSAGE -->
+
+                    <div id="listError"
+                         class="alert alert-error hidden"
+                         role="alert"></div>
+
+                    <!-- TABLE -->
+
+                    <div id="reportsTableContainer"
+                         aria-live="polite">
+
+                        <div class="report-list-loading">
+
+                            <i data-lucide="loader-circle"
+                               class="spinner"></i>
+
+                            Loading reports...
+
+                        </div>
+
+                    </div>
+
+                    <!-- PAGINATION -->
+
+                    <div id="pagination"
+                         class="report-pagination hidden">
+
+                        <p id="paginationInfo"></p>
+
+                        <div id="paginationButtons"
+                             class="pagination-buttons"></div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script type="module"
+            src="/js/my-reports.js"></script>
+
+</body>
+</html>

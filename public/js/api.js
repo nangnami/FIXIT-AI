@@ -1,0 +1,374 @@
+const API_BASE = "/api";
+const SESSION_KEY = "fixit_session";
+
+// ===================================
+// SESSION MANAGEMENT
+// ===================================
+
+export function saveSession(session) {
+
+    sessionStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({
+            access_token: session.access_token,
+            expires_at: session.expires_at
+        })
+    );
+
+}
+
+export function getSession() {
+
+    try {
+
+        const session = JSON.parse(
+            sessionStorage.getItem(SESSION_KEY)
+        );
+
+        if (!session?.access_token) {
+            return null;
+        }
+
+        if (
+            session.expires_at &&
+            session.expires_at <= Date.now() / 1000
+        ) {
+
+            clearSession();
+
+            return null;
+
+        }
+
+        return session;
+
+    } catch {
+
+        clearSession();
+
+        return null;
+
+    }
+
+}
+
+export function clearSession() {
+
+    sessionStorage.removeItem(SESSION_KEY);
+
+}
+
+export function isAuthenticated() {
+
+    return Boolean(getSession());
+
+}
+
+// ===================================
+// API REQUEST
+// ===================================
+
+export async function apiRequest(
+    endpoint,
+    options = {}
+) {
+
+    const {
+        method = "GET",
+        body,
+        authenticated = false
+    } = options;
+
+    const headers = {
+        "Content-Type": "application/json"
+    };
+
+    if (authenticated) {
+
+        const session = getSession();
+
+        if (!session) {
+
+            clearSession();
+
+            window.location.replace("/");
+
+            throw new Error(
+                "Your session has expired."
+            );
+
+        }
+
+        headers.Authorization =
+            `Bearer ${session.access_token}`;
+
+    }
+
+    let response;
+
+    try {
+
+        response = await fetch(
+            `${API_BASE}${endpoint}`,
+            {
+                method,
+                headers,
+                body: body === undefined
+                    ? undefined
+                    : JSON.stringify(body),
+                cache: "no-store"
+            }
+        );
+
+    } catch {
+
+        throw new Error(
+            "Unable to connect to the server. Please try again."
+        );
+
+    }
+
+    let data;
+
+    try {
+
+        data = await response.json();
+
+    } catch {
+
+        throw new Error(
+            "The server returned an invalid response."
+        );
+
+    }
+
+    if (!response.ok || data.success === false) {
+
+        if (
+            authenticated &&
+            response.status === 401
+        ) {
+
+            clearSession();
+
+            window.location.replace("/");
+
+        }
+
+        const error = new Error(
+            data.message || "Something went wrong."
+        );
+
+        error.status = response.status;
+
+        throw error;
+
+    }
+
+    return data;
+
+}
+
+// ===================================
+// AUTHENTICATION API
+// ===================================
+
+export const AuthAPI = {
+
+    register(userData) {
+
+        return apiRequest("/auth/register", {
+
+            method: "POST",
+
+            body: userData
+
+        });
+
+    },
+
+    async login(email, password) {
+
+        const data = await apiRequest(
+            "/auth/login",
+            {
+                method: "POST",
+                body: {
+                    email,
+                    password
+                }
+            }
+        );
+
+        saveSession(data.session);
+
+        return data;
+
+    },
+
+    getCurrentUser() {
+
+        return apiRequest("/auth/me", {
+
+            authenticated: true
+
+        });
+
+    },
+
+    async logout() {
+
+        try {
+
+            if (getSession()) {
+
+                await apiRequest("/auth/logout", {
+
+                    method: "POST",
+
+                    authenticated: true
+
+                });
+
+            }
+
+        } finally {
+
+            clearSession();
+
+            window.location.replace("/");
+
+        }
+
+    }
+
+};
+// ===================================
+// REPORTS API
+// ===================================
+
+export const ReportsAPI = {
+
+    submit(reportData) {
+
+        return apiRequest("/reports", {
+
+            method: "POST",
+
+            authenticated: true,
+
+            body: reportData
+
+        });
+
+    },
+
+    getMyReports({
+        page = 1,
+        limit = 10,
+        status = "",
+        search = ""
+    } = {}) {
+
+        const params = new URLSearchParams({
+
+            page: String(page),
+
+            limit: String(limit)
+
+        });
+
+        if (status) {
+
+            params.set("status", status);
+
+        }
+
+        if (search) {
+
+            params.set("search", search);
+
+        }
+
+        return apiRequest(
+
+            `/reports/my?${params.toString()}`,
+
+            {
+                authenticated: true
+            }
+
+        );
+
+    }
+
+};
+// ===================================
+// PHOTO ATTACHMENT API
+// ===================================
+
+export async function uploadReportPhoto(
+    reportId,
+    photo
+) {
+
+    const session = getSession();
+
+    if (!session) {
+
+        const error =
+            new Error("Your session has expired.");
+
+        error.status = 401;
+
+        throw error;
+
+    }
+
+    const formData = new FormData();
+
+    formData.append("photo", photo);
+
+    const response = await fetch(
+
+        `/api/reports/${encodeURIComponent(reportId)}/photo`,
+
+        {
+
+            method: "POST",
+
+            headers: {
+
+                Authorization:
+                    `Bearer ${session.access_token}`
+
+            },
+
+            body: formData,
+
+            cache: "no-store"
+
+        }
+
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+
+        const error = new Error(
+
+            data.message ||
+            "Photo upload failed."
+
+        );
+
+        error.status = response.status;
+
+        throw error;
+
+    }
+
+    return data;
+
+}

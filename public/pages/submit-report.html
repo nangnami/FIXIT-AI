@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Submit Report | FIXIT AI</title>
+
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/reports.css">
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+
+<body>
+
+    <div id="pageLoading" class="page-loading">
+        <div class="loading-content">
+            <i data-lucide="loader-circle"
+               class="spinner"></i>
+            Loading...
+        </div>
+    </div>
+
+    <div id="appLayout" class="app-layout hidden">
+
+        <aside id="appSidebar"
+               class="app-sidebar"></aside>
+
+        <div id="sidebarOverlay"
+             class="sidebar-overlay"></div>
+
+        <main class="app-main">
+
+            <header id="appHeader"
+                    class="app-header"></header>
+
+            <div class="app-content">
+
+                <div class="report-page-heading">
+
+                    <a href="/pages/dashboard.html"
+                       class="back-link">
+                        <i data-lucide="arrow-left"></i>
+                        Back to Dashboard
+                    </a>
+
+                    <h1>Report a Maintenance Concern</h1>
+
+                    <p>
+                        Help us maintain a safe, clean,
+                        and functional campus.
+                    </p>
+
+                </div>
+
+                <div id="reportMessage"
+                     class="alert hidden"
+                     role="alert"></div>
+
+                <form id="reportForm">
+
+                    <!-- REPORT INFORMATION -->
+
+                    <section class="report-card">
+
+                        <div class="report-card-heading">
+
+                            <div class="report-section-icon">
+                                <i data-lucide="clipboard-pen"></i>
+                            </div>
+
+                            <div>
+                                <h2>Report Information</h2>
+                                <p>Describe the maintenance concern.</p>
+                            </div>
+
+                        </div>
+
+                        <div class="report-card-body">
+
+                            <div class="form-group">
+
+                                <label for="title">
+                                    Report Title
+                                    <span class="required">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="title"
+                                    class="form-control"
+                                    placeholder="e.g. Broken classroom chair"
+                                    minlength="3"
+                                    maxlength="150"
+                                    required
+                                >
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="description">
+                                    Description
+                                    <span class="required">*</span>
+                                </label>
+
+                                <textarea
+                                    id="description"
+                                    class="form-control report-textarea"
+                                    placeholder="Describe the maintenance issue in detail..."
+                                    minlength="10"
+                                    maxlength="5000"
+                                    rows="6"
+                                    required
+                                ></textarea>
+
+                                <div class="field-footer">
+
+                                    <span>
+                                        Provide as much relevant detail as possible.
+                                    </span>
+
+                                    <span id="descriptionCount">
+                                        0 / 5000
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- LOCATION INFORMATION -->
+
+                    <section class="report-card">
+
+                        <div class="report-card-heading">
+
+                            <div class="report-section-icon">
+                                <i data-lucide="map-pin"></i>
+                            </div>
+
+                            <div>
+                                <h2>Location Information</h2>
+                                <p>Where is the maintenance concern?</p>
+                            </div>
+
+                        </div>
+
+                        <div class="report-card-body">
+
+                            <div class="form-group">
+
+                                <label for="building">
+                                    Building / Area
+                                    <span class="required">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="building"
+                                    class="form-control"
+                                    placeholder="Enter building or campus area"
+                                    maxlength="150"
+                                    required
+                                >
+
+                            </div>
+
+                            <div class="report-form-row">
+
+                                <div class="form-group">
+
+                                    <label for="floor">
+                                        Floor
+                                        <span class="optional">
+                                            Optional
+                                        </span>
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="floor"
+                                        class="form-control"
+                                        placeholder="e.g. 2nd Floor"
+                                        maxlength="100"
+                                    >
+
+                                </div>
+
+                                <div class="form-group">
+
+                                    <label for="room">
+                                        Room
+                                        <span class="optional">
+                                            Optional
+                                        </span>
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="room"
+                                        class="form-control"
+                                        placeholder="e.g. Room 203"
+                                        maxlength="100"
+                                    >
+
+                                </div>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="locationDetails">
+                                    Additional Location Details
+                                    <span class="optional">
+                                        Optional
+                                    </span>
+                                </label>
+
+                                <textarea
+                                    id="locationDetails"
+                                    class="form-control report-textarea"
+                                    placeholder="Nearby landmarks or specific location..."
+                                    maxlength="1000"
+                                    rows="3"
+                                ></textarea>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- PHOTO ATTACHMENT -->
+
+                    <section class="report-card">
+
+                        <div class="report-card-heading">
+
+                            <div class="report-section-icon">
+                                <i data-lucide="camera"></i>
+                            </div>
+
+                            <div>
+                                <h2>Photo Attachment</h2>
+                                <p>Optional supporting evidence.</p>
+                            </div>
+
+                        </div>
+
+                        <div class="report-card-body">
+
+                            <div id="uploadArea" class="upload-area">
+
+    <input
+        type="file"
+        id="photoInput"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+    >
+
+    <label for="photoInput"
+           class="upload-label">
+
+        <i data-lucide="cloud-upload"></i>
+
+        <h3>Click to upload a photo</h3>
+
+        <p>JPG, PNG, WebP — Maximum 5 MB</p>
+
+        <span class="btn btn-secondary">
+            Choose Photo
+        </span>
+
+    </label>
+
+</div>
+
+<div id="photoPreview"
+     class="photo-preview hidden">
+
+    <img
+        id="previewImage"
+        alt="Selected maintenance photo"
+    >
+
+    <div class="photo-preview-footer">
+
+        <div class="photo-file-info">
+
+            <strong id="photoName"></strong>
+
+            <span id="photoSize"></span>
+
+        </div>
+
+        <button
+            type="button"
+            id="removePhoto"
+            class="remove-photo"
+            title="Remove photo"
+            aria-label="Remove photo"
+        >
+            <i data-lucide="trash-2"></i>
+        </button>
+
+    </div>
+
+</div>
+
+<p id="photoError"
+   class="photo-error hidden"
+   role="alert"></p>
+
+                        </div>
+
+                    </section>
+
+                    <!-- AI INFORMATION -->
+
+                    <div class="ai-information">
+
+                        <div class="ai-icon">
+                            <i data-lucide="sparkles"></i>
+                        </div>
+
+                        <div>
+                            <h3>AI-Assisted Classification</h3>
+
+                            <p>
+                                Once AI integration is enabled,
+                                FIXIT AI will analyze your report
+                                and recommend a category and priority
+                                for maintenance staff review.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <!-- FORM ACTIONS -->
+
+                    <div class="report-form-actions">
+
+                        <a href="/pages/dashboard.html"
+                           class="btn btn-secondary">
+                            Cancel
+                        </a>
+
+                        <button
+                            type="submit"
+                            id="submitButton"
+                            class="btn btn-primary"
+                        >
+                            <i data-lucide="send"></i>
+                            Submit Report
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <!-- SUCCESS CONFIRMATION -->
+
+                <section id="successCard"
+                         class="report-card success-card hidden">
+
+                    <div class="success-icon">
+                        <i data-lucide="check-circle"></i>
+                    </div>
+
+                    <h2>Report Submitted Successfully!</h2>
+
+                    <p>
+                        Your maintenance concern has been recorded.
+                        Please keep your report number for reference.
+                    </p>
+
+                    <div class="reference-number">
+
+                        <span>Report Reference Number</span>
+
+                        <strong id="successReportNumber"></strong>
+
+                    </div>
+
+                    <div class="submission-status">
+                    <p id="photoResult"
+   class="photo-result hidden"
+   role="status"></p>
+                        <span>
+                            <i data-lucide="clock"></i>
+                            Pending
+                        </span>
+
+                    </div>
+
+                    <div class="success-actions">
+
+                        <button
+                            id="newReportButton"
+                            class="btn btn-secondary"
+                        >
+                            <i data-lucide="plus"></i>
+                            Submit Another Report
+                        </button>
+
+                        <a href="/pages/my-reports.html"
+   class="btn btn-primary">
+
+    <i data-lucide="clipboard-list"></i>
+
+    View My Reports
+
+</a>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script type="module"
+            src="/js/submit-report.js"></script>
+
+</body>
+</html>
