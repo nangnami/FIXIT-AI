@@ -542,18 +542,16 @@ function renderReports(reports) {
 
                 <td>
 
-                    <button
+                    <a
                         class="view-report-button"
-                        type="button"
-                        disabled
-                        title="Report details coming soon"
+                        href="/pages/report-details.html?id=${encodeURIComponent(report.report_id)}"
                     >
 
                         <i data-lucide="eye"></i>
 
                         View Details
 
-                    </button>
+                    </a>
 
                 </td>
 

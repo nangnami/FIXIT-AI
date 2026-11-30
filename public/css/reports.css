@@ -959,3 +959,7 @@
         padding: 18px;
     }
 }
+
+a.view-report-button {
+    text-decoration: none;
+}

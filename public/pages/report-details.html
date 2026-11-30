@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Report Details | FIXIT AI</title>
+
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/reports.css">
+    <link rel="stylesheet" href="/css/report-details.css">
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+</head>
+
+<body>
+
+    <div id="pageLoading" class="page-loading">
+
+        <div class="loading-content">
+
+            <i data-lucide="loader-circle"
+               class="spinner"></i>
+
+            Loading report...
+
+        </div>
+
+    </div>
+
+    <div id="appLayout" class="app-layout hidden">
+
+        <aside id="appSidebar"
+               class="app-sidebar"></aside>
+
+        <div id="sidebarOverlay"
+             class="sidebar-overlay"></div>
+
+        <main class="app-main">
+
+            <header id="appHeader"
+                    class="app-header"></header>
+
+            <div class="app-content">
+
+                <div class="details-navigation">
+
+                    <a href="/pages/my-reports.html"
+                       class="back-link">
+
+                        <i data-lucide="arrow-left"></i>
+
+                        Back to My Reports
+
+                    </a>
+
+                    <button
+                        id="refreshDetails"
+                        class="btn btn-secondary"
+                        type="button"
+                    >
+
+                        <i data-lucide="refresh-cw"></i>
+
+                        Refresh
+
+                    </button>
+
+                </div>
+
+                <div id="detailsError"
+                     class="alert alert-error hidden"
+                     role="alert"></div>
+
+                <div id="detailsContent" class="hidden">
+
+                    <!-- REPORT HEADER -->
+
+                    <section
+                        id="reportHeader"
+                        class="details-card details-hero"
+                    ></section>
+
+                    <!-- REPORT PROGRESS -->
+
+                    <section class="details-card">
+
+                        <div class="details-card-heading">
+
+                            <i data-lucide="activity"></i>
+
+                            <h2>Report Progress</h2>
+
+                        </div>
+
+                        <div id="reportProgress"
+                             class="details-card-body"></div>
+
+                    </section>
+
+                    <div class="details-grid">
+
+                        <div class="details-main-column">
+
+                            <!-- REPORT INFORMATION -->
+
+                            <section class="details-card">
+
+                                <div class="details-card-heading">
+
+                                    <i data-lucide="clipboard-list"></i>
+
+                                    <h2>Report Information</h2>
+
+                                </div>
+
+                                <div id="reportInformation"
+                                     class="details-card-body"></div>
+
+                            </section>
+
+                            <!-- SUPPORTING PHOTO -->
+
+                            <section class="details-card">
+
+                                <div class="details-card-heading">
+
+                                    <i data-lucide="image"></i>
+
+                                    <h2>Supporting Photo</h2>
+
+                                </div>
+
+                                <div id="reportPhoto"
+                                     class="details-card-body"></div>
+
+                            </section>
+
+                            <!-- MAINTENANCE FEEDBACK -->
+
+                            <section class="details-card">
+
+                                <div class="details-card-heading">
+
+                                    <i data-lucide="message-square"></i>
+
+                                    <h2>Maintenance Feedback</h2>
+
+                                </div>
+
+                                <div id="maintenanceFeedback"
+                                     class="details-card-body"></div>
+
+                            </section>
+
+                        </div>
+
+                        <div class="details-side-column">
+
+                            <!-- AI RECOMMENDATIONS -->
+
+                            <section class="details-card">
+
+                                <div class="details-card-heading">
+
+                                    <i data-lucide="sparkles"></i>
+
+                                    <h2>AI Recommendations</h2>
+
+                                </div>
+
+                                <div id="aiRecommendations"
+                                     class="details-card-body"></div>
+
+                            </section>
+
+                            <!-- ACTIVITY HISTORY -->
+
+                            <section class="details-card">
+
+                                <div class="details-card-heading">
+
+                                    <i data-lucide="history"></i>
+
+                                    <h2>Activity History</h2>
+
+                                </div>
+
+                                <div id="reportHistory"
+                                     class="details-card-body"></div>
+
+                            </section>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script type="module"
+            src="/js/report-details.js"></script>
+
+</body>
+
+</html>

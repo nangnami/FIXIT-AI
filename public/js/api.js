@@ -264,10 +264,15 @@ export const ReportsAPI = {
     },
 
     getMyReports({
+
         page = 1,
+
         limit = 10,
+
         status = "",
+
         search = ""
+
     } = {}) {
 
         const params = new URLSearchParams({
@@ -295,7 +300,25 @@ export const ReportsAPI = {
             `/reports/my?${params.toString()}`,
 
             {
+
                 authenticated: true
+
+            }
+
+        );
+
+    },
+
+    getDetails(reportId) {
+
+        return apiRequest(
+
+            `/reports/${encodeURIComponent(reportId)}`,
+
+            {
+
+                authenticated: true
+
             }
 
         );

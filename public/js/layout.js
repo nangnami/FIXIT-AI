@@ -116,8 +116,13 @@ export function renderSidebar(user, unread = 0) {
 
     if (!sidebar) return;
 
-    const currentPage =
+    const actualPage =
         window.location.pathname.split("/").pop();
+
+    const currentPage =
+        actualPage === "report-details.html"
+            ? "my-reports.html"
+            : actualPage;
 
     const sections = navigation
         .filter(section =>

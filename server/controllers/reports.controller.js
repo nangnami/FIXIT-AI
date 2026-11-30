@@ -759,3 +759,318 @@ export async function attachPhoto(req, res) {
     }
 
 }
+
+// ===================================
+// GET INDIVIDUAL REPORT DETAILS
+// ===================================
+
+export async function getReportDetails(req, res) {
+
+    try {
+
+        const reportId = req.params.reportId;
+
+        const uuidPattern =
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+        if (!uuidPattern.test(reportId)) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid report ID."
+            });
+
+        }
+
+        const db = req.supabase;
+
+        const canManageReports = [
+            "Admin",
+            "Maintenance Staff"
+        ].includes(req.user.role);
+
+        // ===================================
+        // RETRIEVE REPORT
+        // ===================================
+
+        let query = db
+
+            .from("maintenance_reports")
+
+            .select(`
+                report_id,
+                report_number,
+                reported_by,
+                title,
+                description,
+                building,
+                floor,
+                room,
+                location_details,
+                photo_path,
+                category_id,
+                ai_category_id,
+                ai_priority,
+                ai_reason,
+                ai_status,
+                priority,
+                status,
+                assigned_to,
+                reviewed_by,
+                reviewed_at,
+                resolution_notes,
+                resolved_at,
+                created_at,
+                updated_at
+            `)
+
+            .eq("report_id", reportId);
+
+        // Reporters may only view their own reports.
+
+        if (!canManageReports) {
+
+            query = query.eq(
+                "reported_by",
+                req.user.id
+            );
+
+        }
+
+        const {
+            data: report,
+            error: reportError
+        } = await query.maybeSingle();
+
+        if (reportError) {
+
+            throw reportError;
+
+        }
+
+        if (!report) {
+
+            return res.status(404).json({
+                success: false,
+                message: "Report not found."
+            });
+
+        }
+
+        // ===================================
+        // RETRIEVE REPORT HISTORY
+        // ===================================
+
+        const {
+            data: history,
+            error: historyError
+        } = await db
+
+            .from("report_history")
+
+            .select(`
+                history_id,
+                action,
+                old_status,
+                new_status,
+                old_priority,
+                new_priority,
+                old_category_id,
+                new_category_id,
+                remarks,
+                created_at
+            `)
+
+            .eq("report_id", reportId)
+
+            .order("created_at", {
+                ascending: false
+            })
+
+            .order("history_id", {
+                ascending: false
+            });
+
+        if (historyError) {
+
+            throw historyError;
+
+        }
+
+        // ===================================
+        // RETRIEVE CATEGORY NAMES
+        // ===================================
+
+        const categoryIds = [
+
+            report.category_id,
+
+            report.ai_category_id,
+
+            ...(history || []).flatMap(item => [
+                item.old_category_id,
+                item.new_category_id
+            ])
+
+        ].filter(id => id !== null && id !== undefined);
+
+        const uniqueCategoryIds = [
+            ...new Set(categoryIds)
+        ];
+
+        const categoryMap = new Map();
+
+        if (uniqueCategoryIds.length > 0) {
+
+            const {
+                data: categories,
+                error: categoryError
+            } = await db
+
+                .from("categories")
+
+                .select("category_id, category_name")
+
+                .in("category_id", uniqueCategoryIds);
+
+            if (categoryError) {
+
+                throw categoryError;
+
+            }
+
+            for (const category of categories || []) {
+
+                categoryMap.set(
+                    category.category_id,
+                    category.category_name
+                );
+
+            }
+
+        }
+
+        // ===================================
+        // SECURE PHOTO URL
+        // ===================================
+
+        let photoUrl = null;
+
+        let photoUnavailable = false;
+
+        if (report.photo_path) {
+
+            const {
+                data: signedPhoto,
+                error: photoError
+            } = await db.storage
+
+                .from("maintenance-photos")
+
+                .createSignedUrl(
+                    report.photo_path,
+                    300
+                );
+
+            if (photoError) {
+
+                console.error(
+                    "Photo URL error:",
+                    photoError.message
+                );
+
+                photoUnavailable = true;
+
+            } else {
+
+                photoUrl = signedPhoto.signedUrl;
+
+            }
+
+        }
+
+        // ===================================
+        // FORMAT RESPONSE
+        // ===================================
+
+        const {
+            photo_path,
+            ...reportData
+        } = report;
+
+        const formattedHistory = (history || [])
+            .map(item => ({
+
+                ...item,
+
+                old_category:
+                    categoryMap.get(
+                        item.old_category_id
+                    ) || null,
+
+                new_category:
+                    categoryMap.get(
+                        item.new_category_id
+                    ) || null
+
+            }));
+
+        res.set("Cache-Control", "no-store");
+
+        return res.status(200).json({
+
+            success: true,
+
+            report: {
+
+                ...reportData,
+
+                category_name:
+                    categoryMap.get(
+                        report.category_id
+                    ) || null,
+
+                ai_category_name:
+                    categoryMap.get(
+                        report.ai_category_id
+                    ) || null,
+
+                has_photo: Boolean(photo_path),
+
+                photo_url: photoUrl,
+
+                photo_unavailable: photoUnavailable
+
+            },
+
+            history: formattedHistory,
+
+            permissions: {
+
+                is_owner:
+                    report.reported_by === req.user.id,
+
+                can_manage: canManageReports
+
+            }
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Report details error:",
+            error.message
+        );
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: "Unable to retrieve report details."
+
+        });
+
+    }
+
+}
