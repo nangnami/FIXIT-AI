@@ -3,6 +3,11 @@ import { randomUUID } from "node:crypto";
 import {
     supabaseAdmin
 } from "../services/supabase.js";
+
+import {
+    processReportAnalysis
+} from "../services/ai-analysis.js";
+
 // ===================================
 // INPUT VALIDATION
 // ===================================
@@ -161,6 +166,37 @@ export async function submitReport(req, res) {
 
         }
 
+        // ===================================
+        // AUTOMATIC MOCK AI ANALYSIS
+        // ===================================
+
+        let analysisResult = {
+
+            success: false,
+
+            ai_status: data.ai_status || "Pending"
+
+        };
+
+        try {
+
+            analysisResult =
+                await processReportAnalysis(
+                    data.report_id
+                );
+
+        } catch (analysisError) {
+
+            console.error(
+
+                "Automatic analysis error:",
+
+                analysisError.message
+
+            );
+
+        }
+
         res.set("Cache-Control", "no-store");
 
         return res.status(201).json({
@@ -178,7 +214,7 @@ export async function submitReport(req, res) {
 
                 status: data.status,
 
-                ai_status: data.ai_status
+                ai_status: analysisResult.ai_status
 
             }
 

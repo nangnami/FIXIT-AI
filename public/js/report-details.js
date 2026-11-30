@@ -738,12 +738,16 @@ function renderAI(report) {
 
             <div>
 
-                <h3>AI Analysis Completed</h3>
+                <h3>Mock AI Analysis Completed</h3>
 
                 <p>
 
-                    These recommendations are subject
-                    to maintenance staff review.
+                These recommendations were generated
+                using a rule-based simulation, not
+                Gemini AI.
+
+                All recommendations are subject
+                to maintenance staff review.
 
                 </p>
 
