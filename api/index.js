@@ -7,6 +7,7 @@ import authRoutes from "../server/routes/auth.routes.js";
 import dashboardRoutes from "../server/routes/dashboard.routes.js";
 import reportsRoutes from "../server/routes/reports.routes.js";
 import usersRoutes from "../server/routes/users.routes.js";
+import notificationsRoutes from "../server/routes/notifications.routes.js";
 
 dotenv.config();
 
@@ -74,6 +75,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/reports", reportsRoutes);
 app.use("/api/users", usersRoutes);
+app.use("/api/notifications", notificationsRoutes);
 // ===================================
 // UNKNOWN API ROUTES
 // ===================================

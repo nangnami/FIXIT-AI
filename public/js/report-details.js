@@ -1627,3 +1627,32 @@ async function saveMaintenanceUpdate(event) {
 
     }
 }
+
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const notificationParams = new URLSearchParams(
+        window.location.search
+    );
+
+    if (
+        notificationParams.get("source") !==
+        "notifications"
+    ) return;
+
+    const backLink = document.querySelector(
+        '.details-navigation a[href="/pages/my-reports.html"]'
+    );
+
+    if (backLink) {
+
+        backLink.href = "/pages/notifications.html";
+
+        backLink.innerHTML = `
+            <i data-lucide="arrow-left"></i>
+            Back to Notifications
+        `;
+
+        refreshIcons();
+    }
+});

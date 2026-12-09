@@ -326,3 +326,42 @@
         z-index: 90;
     }
 }
+
+/* Functional notification bell */
+
+.fixit-notification-bell {
+    position: relative;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fixit-notification-bell:hover {
+    color: #0d9488;
+    background: #f0fdfa;
+}
+
+.fixit-notification-count {
+    position: absolute;
+    top: -4px;
+    right: -5px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 20px;
+    background: #0d9488;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#headerNotificationCount[hidden],
+#sidebarNotificationCount[hidden] {
+    display: none !important;
+}

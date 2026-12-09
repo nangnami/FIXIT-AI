@@ -505,3 +505,63 @@ export const UsersAPI = {
         );
     }
 };
+
+
+// ==========================================
+// NOTIFICATIONS API
+// ==========================================
+
+export const NotificationsAPI = {
+
+    getNotifications({
+        page = 1,
+        limit = 10,
+        status = "all",
+        type = "",
+        search = "",
+        sort = "newest"
+    } = {}) {
+
+        const params = new URLSearchParams({
+            page: String(page),
+            limit: String(limit),
+            status,
+            sort
+        });
+
+        if (type) params.set("type", type);
+        if (search) params.set("search", search);
+
+        return apiRequest(
+            `/notifications?${params.toString()}`,
+            { authenticated: true }
+        );
+    },
+
+    getUnreadCount() {
+        return apiRequest(
+            "/notifications/unread-count",
+            { authenticated: true }
+        );
+    },
+
+    markAsRead(notificationId) {
+        return apiRequest(
+            `/notifications/${encodeURIComponent(notificationId)}/read`,
+            {
+                method: "PATCH",
+                authenticated: true
+            }
+        );
+    },
+
+    markAllAsRead() {
+        return apiRequest(
+            "/notifications/read-all",
+            {
+                method: "PATCH",
+                authenticated: true
+            }
+        );
+    }
+};

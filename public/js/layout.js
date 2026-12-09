@@ -1,4 +1,4 @@
-import { AuthAPI } from "./api.js";
+import { AuthAPI, NotificationsAPI, isAuthenticated } from "./api.js";
 
 // ===================================
 // NAVIGATION CONFIGURATION
@@ -37,7 +37,7 @@ const navigation = [
                 name: "Notifications",
                 icon: "bell",
                 page: "notifications.html",
-                ready: false
+                ready: true
             }
         ]
     },
@@ -119,10 +119,19 @@ export function renderSidebar(user, unread = 0) {
     const actualPage =
         window.location.pathname.split("/").pop();
 
-    const currentPage =
-        actualPage === "report-details.html"
-            ? "my-reports.html"
-            : actualPage;
+    const source = new URLSearchParams(
+    window.location.search
+).get("source");
+
+const currentPage =
+    actualPage === "report-details.html"
+        ? source === "notifications"
+            ? "notifications.html"
+            : source === "all" &&
+              ["Admin", "Maintenance Staff"].includes(user.role)
+                ? "all-reports.html"
+                : "my-reports.html"
+        : actualPage;
 
     const sections = navigation
         .filter(section =>
@@ -140,12 +149,13 @@ export function renderSidebar(user, unread = 0) {
                         currentPage === item.page;
 
                     const notificationCount =
-                        item.name === "Notifications" &&
-                        unread > 0
-                            ? `<span class="nav-count">
-                                ${Number(unread)}
-                               </span>`
-                            : "";
+    item.name === "Notifications"
+        ? `<span id="sidebarNotificationCount"
+            class="nav-count"
+            ${unread > 0 ? "" : "hidden"}>
+            ${Number(unread)}
+           </span>`
+        : "";
 
                     return `
                         <a
@@ -300,18 +310,21 @@ export function renderHeader(
                 ${escapeHTML(today)}
             </span>
 
-            <button
-                class="header-icon"
-                title="Notifications — Coming soon"
-                aria-label="Notifications"
-                disabled
-            >
-                <i data-lucide="bell"></i>
+            <a href="/pages/notifications.html"
+    id="headerNotificationBell"
+    class="header-icon fixit-notification-bell"
+    title="Notifications"
+    aria-label="Notifications">
 
-                ${unread > 0
-                    ? '<span class="notification-dot"></span>'
-                    : ""}
-            </button>
+    <i data-lucide="bell"></i>
+
+    <span id="headerNotificationCount"
+        class="fixit-notification-count"
+        ${unread > 0 ? "" : "hidden"}>
+        ${unread > 99 ? "99+" : Number(unread)}
+    </span>
+
+</a>
 
             <div
                 class="user-avatar"
@@ -375,7 +388,109 @@ export function initializeLayout(
     renderSidebar(user, unread);
 
     renderHeader(user, title, unread);
+    startNotificationPolling();
 
     refreshIcons();
 
+}
+
+// ==========================================
+// NOTIFICATION COUNTER
+// ==========================================
+
+let notificationTimer = null;
+let notificationRequestVersion = 0;
+
+export function updateNotificationBadges(count) {
+
+    notificationRequestVersion++;
+
+    const unread = Math.max(0, Number(count) || 0);
+
+    const sidebar = document.getElementById(
+        "sidebarNotificationCount"
+    );
+
+    const header = document.getElementById(
+        "headerNotificationCount"
+    );
+
+    const bell = document.getElementById(
+        "headerNotificationBell"
+    );
+
+    if (sidebar) {
+        sidebar.textContent = String(unread);
+        sidebar.hidden = unread === 0;
+    }
+
+    if (header) {
+        header.textContent =
+            unread > 99 ? "99+" : String(unread);
+
+        header.hidden = unread === 0;
+    }
+
+    if (bell) {
+        bell.setAttribute(
+            "aria-label",
+            `Notifications, ${unread} unread`
+        );
+
+        bell.title =
+            unread > 0
+                ? `Notifications (${unread} unread)`
+                : "Notifications";
+    }
+}
+
+async function refreshNotificationCount() {
+
+    if (!isAuthenticated() || document.hidden) return;
+
+    const version = ++notificationRequestVersion;
+
+    try {
+
+        const data =
+            await NotificationsAPI.getUnreadCount();
+
+        if (version === notificationRequestVersion) {
+            updateNotificationBadges(data.unreadCount);
+        }
+
+    } catch (error) {
+
+        if (error.status === 403) {
+            window.location.replace("/");
+        }
+
+        // Preserve the last known count on network errors.
+    }
+}
+
+function startNotificationPolling() {
+
+    if (notificationTimer !== null) return;
+
+    refreshNotificationCount();
+
+    notificationTimer = window.setInterval(
+        refreshNotificationCount,
+        30000
+    );
+
+    window.addEventListener(
+        "focus",
+        refreshNotificationCount
+    );
+
+    document.addEventListener(
+        "visibilitychange",
+        () => {
+            if (!document.hidden) {
+                refreshNotificationCount();
+            }
+        }
+    );
 }
