@@ -1,13 +1,9 @@
 import {
-
     ReportsAPI,
-
+    ManagementAPI,
     apiRequest,
-
     isAuthenticated,
-
     clearSession
-
 } from "./api.js";
 
 import {
@@ -73,6 +69,8 @@ document.addEventListener(
 
             document.getElementById("refreshDetails")
                 .addEventListener("click", loadReport);
+
+            initializeMaintenanceReview();
 
             await loadReport();
 
@@ -213,6 +211,11 @@ async function loadReport() {
         renderFeedback(data.report);
 
         renderHistory(data.history || []);
+
+        await renderMaintenanceReview(
+            data.report,
+            data.permissions
+        );
 
         content.classList.remove("hidden");
 
@@ -1060,4 +1063,567 @@ function renderHistory(history) {
 
     `;
 
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get("source") !== "all") return;
+
+    const backLink = document.querySelector(
+        '.details-navigation a[href="/pages/my-reports.html"]'
+    );
+
+    if (backLink) {
+        backLink.href = "/pages/all-reports.html";
+
+        backLink.innerHTML = `
+            <i data-lucide="arrow-left"></i>
+            Back to All Reports
+        `;
+
+        refreshIcons();
+    }
+});
+
+
+// ===================================
+// MAINTENANCE REVIEW
+// ===================================
+
+let reviewReport = null;
+let reviewAllowed = false;
+let reviewSaving = false;
+let reviewCategories = null;
+
+function reviewElement(id) {
+    return document.getElementById(id);
+}
+
+function initializeMaintenanceReview() {
+
+    reviewElement("maintenanceReviewForm")
+        .addEventListener(
+            "submit",
+            saveMaintenanceUpdate
+        );
+
+    reviewElement("reviewStatus")
+        .addEventListener(
+            "change",
+            updateResolutionField
+        );
+
+    reviewElement("reviewResolutionNotes")
+        .addEventListener("input", () => {
+
+            const length =
+                reviewElement("reviewResolutionNotes")
+                    .value.length;
+
+            reviewElement("resolutionCharacterCount")
+                .textContent = `${length} / 5000`;
+
+        });
+
+    reviewElement("applyAIRecommendation")
+        .addEventListener(
+            "click",
+            applyAIRecommendation
+        );
+}
+
+// ===================================
+// LOAD MAINTENANCE REVIEW
+// ===================================
+
+async function renderMaintenanceReview(
+    report,
+    permissions
+) {
+
+    const card =
+        reviewElement("maintenanceReviewCard");
+
+    reviewAllowed =
+        permissions?.can_manage === true;
+
+    reviewReport = reviewAllowed
+        ? report
+        : null;
+
+    card.classList.add("hidden");
+
+    if (!reviewAllowed) return;
+
+    card.classList.remove("hidden");
+
+    setReviewBusy(true);
+
+    reviewElement("reviewError")
+        .classList.add("hidden");
+
+    reviewElement("reviewSuggestion")
+        .classList.add("hidden");
+
+    reviewElement("reviewSuccess")
+        .classList.add("hidden");
+
+    try {
+
+        if (!reviewCategories) {
+
+            const result =
+                await ManagementAPI.getCategories();
+
+            reviewCategories =
+                result.categories || [];
+
+        }
+
+        const categorySelect =
+            reviewElement("reviewCategory");
+
+        categorySelect.replaceChildren(
+            new Option("Select category", "")
+        );
+
+        for (const category of reviewCategories) {
+
+            categorySelect.add(
+                new Option(
+                    category.category_name,
+                    String(category.category_id)
+                )
+            );
+
+        }
+
+        categorySelect.value =
+            report.category_id
+                ? String(report.category_id)
+                : "";
+
+        reviewElement("reviewPriority").value =
+            report.priority || "";
+
+        reviewElement("reviewStatus").value =
+            report.status || "Pending";
+
+        reviewElement("reviewResolutionNotes").value =
+            report.resolution_notes || "";
+
+        updateResolutionField();
+
+        renderReviewSuggestion(report);
+
+        setReviewBusy(false);
+
+    } catch (error) {
+
+        if (handleAuthError(error)) return;
+
+        reviewCategories = null;
+
+        showReviewError(
+            error.message ||
+            "Unable to load maintenance categories."
+        );
+
+        setReviewBusy(true);
+
+    }
+
+    refreshIcons();
+}
+
+// ===================================
+// MOCK AI SUGGESTIONS
+// ===================================
+
+function renderReviewSuggestion(report) {
+
+    const suggestion =
+        reviewElement("reviewSuggestion");
+
+    const categoryAvailable =
+        (reviewCategories || []).some(category =>
+            String(category.category_id) ===
+            String(report.ai_category_id)
+        );
+
+    const validPriority =
+        ["Low", "Medium", "High"]
+            .includes(report.ai_priority);
+
+    const available =
+        report.ai_status === "Completed" &&
+        categoryAvailable &&
+        validPriority;
+
+    suggestion.classList.toggle(
+        "hidden",
+        !available
+    );
+
+    if (!available) return;
+
+    reviewElement("reviewSuggestionText")
+        .textContent =
+            `Category: ${report.ai_category_name || "Suggested category"}\n` +
+            `Priority: ${report.ai_priority}`;
+}
+
+function applyAIRecommendation() {
+
+    if (
+        !reviewAllowed ||
+        !reviewReport ||
+        reviewSaving ||
+        loading
+    ) return;
+
+    const categorySelect =
+        reviewElement("reviewCategory");
+
+    const suggestedCategory =
+        String(reviewReport.ai_category_id || "");
+
+    const categoryExists =
+        Array.from(categorySelect.options)
+            .some(option =>
+                option.value === suggestedCategory &&
+                option.value !== ""
+            );
+
+    if (
+        reviewReport.ai_status !== "Completed" ||
+        !categoryExists ||
+        !["Low", "Medium", "High"]
+            .includes(reviewReport.ai_priority)
+    ) {
+
+        showReviewError(
+            "A valid AI recommendation is not available."
+        );
+
+        return;
+
+    }
+
+    categorySelect.value =
+        suggestedCategory;
+
+    reviewElement("reviewPriority").value =
+        reviewReport.ai_priority;
+
+    reviewElement("reviewError")
+        .classList.add("hidden");
+
+    reviewElement("reviewSuccess")
+        .classList.add("hidden");
+}
+
+// ===================================
+// RESOLUTION NOTES
+// ===================================
+
+function updateResolutionField() {
+
+    const resolved =
+        reviewElement("reviewStatus").value ===
+        "Resolved";
+
+    const group =
+        reviewElement("resolutionNotesGroup");
+
+    const notes =
+        reviewElement("reviewResolutionNotes");
+
+    group.classList.toggle(
+        "hidden",
+        !resolved
+    );
+
+    notes.required = resolved;
+
+    reviewElement("resolutionCharacterCount")
+        .textContent =
+            `${notes.value.length} / 5000`;
+}
+
+// ===================================
+// REVIEW MESSAGES
+// ===================================
+
+function showReviewError(message) {
+
+    const error =
+        reviewElement("reviewError");
+
+    error.textContent = message;
+
+    error.classList.remove("hidden");
+
+    reviewElement("reviewSuccess")
+        .classList.add("hidden");
+}
+
+function showReviewSuccess(message) {
+
+    const success =
+        reviewElement("reviewSuccess");
+
+    success.textContent = message;
+
+    success.classList.remove("hidden");
+
+    reviewElement("reviewError")
+        .classList.add("hidden");
+}
+
+// ===================================
+// REVIEW LOADING STATE
+// ===================================
+
+function setReviewBusy(busy) {
+
+    const controls = [
+        "reviewCategory",
+        "reviewPriority",
+        "reviewStatus",
+        "reviewResolutionNotes",
+        "applyAIRecommendation",
+        "saveMaintenanceReview"
+    ];
+
+    for (const id of controls) {
+
+        reviewElement(id).disabled = busy;
+
+    }
+}
+
+// ===================================
+// SAVE MAINTENANCE UPDATE
+// ===================================
+
+async function saveMaintenanceUpdate(event) {
+
+    event.preventDefault();
+
+    if (
+        !reviewAllowed ||
+        !reviewReport ||
+        reviewSaving ||
+        loading
+    ) return;
+
+    reviewElement("reviewError")
+        .classList.add("hidden");
+
+    reviewElement("reviewSuccess")
+        .classList.add("hidden");
+
+    const categoryId =
+        Number(reviewElement("reviewCategory").value);
+
+    const priority =
+        reviewElement("reviewPriority").value;
+
+    const status =
+        reviewElement("reviewStatus").value;
+
+    const resolutionNotes =
+        reviewElement("reviewResolutionNotes")
+            .value.trim();
+
+    if (
+        !Number.isSafeInteger(categoryId) ||
+        categoryId < 1
+    ) {
+
+        showReviewError(
+            "Please select an official category."
+        );
+
+        return;
+
+    }
+
+    if (
+        !["Low", "Medium", "High"]
+            .includes(priority)
+    ) {
+
+        showReviewError(
+            "Please select an official priority."
+        );
+
+        return;
+
+    }
+
+    if (
+        !["Pending", "In Progress", "Resolved"]
+            .includes(status)
+    ) {
+
+        showReviewError(
+            "Please select a valid maintenance status."
+        );
+
+        return;
+
+    }
+
+    if (
+        status === "Resolved" &&
+        !resolutionNotes
+    ) {
+
+        showReviewError(
+            "Resolution notes are required."
+        );
+
+        return;
+
+    }
+
+    if (resolutionNotes.length > 5000) {
+
+        showReviewError(
+            "Resolution notes cannot exceed 5000 characters."
+        );
+
+        return;
+
+    }
+
+    // Confirm before resolving or reopening.
+
+    if (
+        status === "Resolved" &&
+        reviewReport.status !== "Resolved"
+    ) {
+
+        const confirmed = window.confirm(
+            "Mark this report as resolved?"
+        );
+
+        if (!confirmed) return;
+
+    }
+
+    if (
+        reviewReport.status === "Resolved" &&
+        status !== "Resolved"
+    ) {
+
+        const confirmed = window.confirm(
+            "Reopen this resolved report? " +
+            "Its current resolution notes and " +
+            "resolution timestamp will be cleared."
+        );
+
+        if (!confirmed) return;
+
+    }
+
+    reviewSaving = true;
+
+    const saveButton =
+        reviewElement("saveMaintenanceReview");
+
+    const refreshButton =
+        reviewElement("refreshDetails");
+
+    setReviewBusy(true);
+
+    refreshButton.disabled = true;
+
+    saveButton.innerHTML = `
+        <i data-lucide="loader-circle"
+           class="spinner"></i>
+        Saving update...
+    `;
+
+    refreshIcons();
+
+    let updateSaved = false;
+
+    try {
+
+        await ManagementAPI.manageReport(
+            reportId,
+            {
+                categoryId,
+                priority,
+                status,
+                resolutionNotes:
+                    status === "Resolved"
+                        ? resolutionNotes
+                        : null
+            }
+        );
+
+        updateSaved = true;
+
+        // Retrieve the latest report, history,
+        // progress and maintenance feedback.
+
+        await loadReport();
+
+        const detailsVisible =
+            !reviewElement("detailsContent")
+                .classList.contains("hidden");
+
+        if (detailsVisible && reviewAllowed) {
+
+            showReviewSuccess(
+                "Maintenance update saved successfully."
+            );
+
+        } else {
+
+            reviewElement("detailsError")
+                .textContent =
+                    "Update saved, but the report could " +
+                    "not be refreshed. Please reload.";
+
+            reviewElement("detailsError")
+                .classList.remove("hidden");
+
+        }
+
+    } catch (error) {
+
+        if (handleAuthError(error)) return;
+
+        showReviewError(
+            updateSaved
+                ? "Update saved. Please refresh the report."
+                : error.message ||
+                  "Unable to save the maintenance update."
+        );
+
+    } finally {
+
+        reviewSaving = false;
+
+        setReviewBusy(
+            !reviewAllowed ||
+            reviewCategories === null
+        );
+
+        refreshButton.disabled = false;
+
+        saveButton.innerHTML = `
+            <i data-lucide="save"></i>
+            Save Maintenance Update
+        `;
+
+        refreshIcons();
+
+    }
 }

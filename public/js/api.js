@@ -395,3 +395,52 @@ export async function uploadReportPhoto(
     return data;
 
 }
+
+// ============================================
+// MAINTENANCE MANAGEMENT API
+// ============================================
+
+export const ManagementAPI = {
+    getAllReports({
+        page = 1,
+        limit = 10,
+        status = "",
+        priority = "",
+        category = "",
+        search = "",
+        sort = "newest"
+    } = {}) {
+        const params = new URLSearchParams({
+            page: String(page),
+            limit: String(limit),
+            sort
+        });
+
+        if (status) params.set("status", status);
+        if (priority) params.set("priority", priority);
+        if (category) params.set("category", category);
+        if (search) params.set("search", search);
+
+        return apiRequest(
+            `/reports/all?${params.toString()}`,
+            { authenticated: true }
+        );
+    },
+
+    getCategories() {
+        return apiRequest("/reports/categories", {
+            authenticated: true
+        });
+    },
+
+    manageReport(reportId, reportData) {
+        return apiRequest(
+            `/reports/${encodeURIComponent(reportId)}/manage`,
+            {
+                method: "PATCH",
+                authenticated: true,
+                body: reportData
+            }
+        );
+    }
+};

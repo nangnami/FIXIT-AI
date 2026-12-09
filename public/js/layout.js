@@ -31,7 +31,7 @@ const navigation = [
                 icon: "files",
                 page: "all-reports.html",
                 roles: ["Admin", "Maintenance Staff"],
-                ready: false
+                ready: true
             },
             {
                 name: "Notifications",

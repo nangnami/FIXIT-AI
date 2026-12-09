@@ -1110,3 +1110,463 @@ export async function getReportDetails(req, res) {
     }
 
 }
+
+// ============================================
+// ALL MAINTENANCE REPORTS
+// ============================================
+
+
+export async function getAllReports(req, res) {
+    try {
+        const db = req.supabase;
+
+        const page = Math.min(
+            100000,
+            Math.max(1, parseInt(req.query.page, 10) || 1)
+        );
+
+        const limit = Math.min(
+            50,
+            Math.max(1, parseInt(req.query.limit, 10) || 10)
+        );
+
+        const status = String(req.query.status || "").trim();
+        const priority = String(req.query.priority || "").trim();
+        const category = String(req.query.category || "").trim();
+        const search = String(req.query.search || "").trim().slice(0, 100);
+        const sort = String(req.query.sort || "newest");
+
+        const validStatuses = [
+            "Pending",
+            "In Progress",
+            "Resolved"
+        ];
+
+        const validPriorities = [
+            "Low",
+            "Medium",
+            "High",
+            "Unassigned"
+        ];
+
+        if (status && !validStatuses.includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid report status."
+            });
+        }
+
+        if (priority && !validPriorities.includes(priority)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid priority."
+            });
+        }
+
+        if (
+            category &&
+            (!/^\d+$/.test(category) ||
+             !Number.isSafeInteger(Number(category)) ||
+             Number(category) < 1)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid category."
+            });
+        }
+
+        if (!["newest", "oldest"].includes(sort)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid sorting option."
+            });
+        }
+
+        // Overall report statistics
+        const countQuery = () =>
+            db.from("maintenance_reports")
+                .select("report_id", {
+                    count: "exact",
+                    head: true
+                });
+
+        const [
+            totalResult,
+            pendingResult,
+            progressResult,
+            resolvedResult
+        ] = await Promise.all([
+            countQuery(),
+            countQuery().eq("status", "Pending"),
+            countQuery().eq("status", "In Progress"),
+            countQuery().eq("status", "Resolved")
+        ]);
+
+        for (const result of [
+            totalResult,
+            pendingResult,
+            progressResult,
+            resolvedResult
+        ]) {
+            if (result.error) throw result.error;
+        }
+
+        // Retrieve report records
+        let query = db
+            .from("maintenance_reports")
+            .select(`
+                report_id,
+                report_number,
+                reported_by,
+                title,
+                building,
+                floor,
+                room,
+                category_id,
+                ai_category_id,
+                priority,
+                ai_priority,
+                ai_status,
+                status,
+                photo_path,
+                reviewed_at,
+                created_at,
+                updated_at
+            `, { count: "exact" });
+
+        // Status filter
+        if (status) {
+            query = query.eq("status", status);
+        }
+
+        // Official priority filter
+        if (priority === "Unassigned") {
+            query = query.is("priority", null);
+        } else if (priority) {
+            query = query.eq("priority", priority);
+        }
+
+        // Official category filter
+        if (category) {
+            query = query.eq("category_id", Number(category));
+        }
+
+        // Search filter
+        const safeSearch = search
+            .replace(/[(),."\\%_*]/g, " ")
+            .trim();
+
+        if (safeSearch) {
+            query = query.or(
+                `report_number.ilike.%${safeSearch}%,` +
+                `title.ilike.%${safeSearch}%,` +
+                `building.ilike.%${safeSearch}%`
+            );
+        }
+
+        // Sorting and pagination
+        const ascending = sort === "oldest";
+        const from = (page - 1) * limit;
+        const to = from + limit - 1;
+
+        query = query
+            .order("created_at", { ascending })
+            .order("report_id", { ascending })
+            .range(from, to);
+
+        const {
+            data: reports,
+            error: reportsError,
+            count
+        } = await query;
+
+        if (reportsError) throw reportsError;
+
+        // Retrieve category names
+        const categoryIds = [
+            ...new Set(
+                (reports || [])
+                    .flatMap(report => [
+                        report.category_id,
+                        report.ai_category_id
+                    ])
+                    .filter(id => id !== null)
+            )
+        ];
+
+        const categoryMap = new Map();
+
+        if (categoryIds.length > 0) {
+            const { data, error } = await db
+                .from("categories")
+                .select("category_id, category_name")
+                .in("category_id", categoryIds);
+
+            if (error) throw error;
+
+            for (const item of data || []) {
+                categoryMap.set(
+                    item.category_id,
+                    item.category_name
+                );
+            }
+        }
+
+        // Retrieve only necessary reporter information.
+        // Report IDs originate from the authorized query above.
+        const reporterIds = [
+            ...new Set(
+                (reports || []).map(report => report.reported_by)
+            )
+        ];
+
+        const reporterMap = new Map();
+
+        if (reporterIds.length > 0) {
+            const { data, error } = await supabaseAdmin
+                .from("profiles")
+                .select("id, first_name, last_name")
+                .in("id", reporterIds);
+
+            if (error) throw error;
+
+            for (const profile of data || []) {
+                reporterMap.set(
+                    profile.id,
+                    `${profile.first_name} ${profile.last_name}`.trim()
+                );
+            }
+        }
+
+        // Format response without exposing storage paths
+        const formattedReports = (reports || []).map(report => {
+            const { photo_path, ...reportData } = report;
+
+            return {
+                ...reportData,
+                reporter_name:
+                    reporterMap.get(report.reported_by) ||
+                    "Unknown Reporter",
+
+                category_name:
+                    categoryMap.get(report.category_id) || null,
+
+                ai_category_name:
+                    categoryMap.get(report.ai_category_id) || null,
+
+                has_photo: Boolean(photo_path)
+            };
+        });
+
+        res.set("Cache-Control", "no-store");
+
+        return res.status(200).json({
+            success: true,
+
+            statistics: {
+                total: totalResult.count || 0,
+                pending: pendingResult.count || 0,
+                inProgress: progressResult.count || 0,
+                resolved: resolvedResult.count || 0
+            },
+
+            reports: formattedReports,
+
+            pagination: {
+                page,
+                limit,
+                total: count || 0,
+                totalPages: Math.ceil((count || 0) / limit)
+            }
+        });
+
+    } catch (error) {
+        console.error("All reports error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve maintenance reports."
+        });
+    }
+}
+
+
+// ============================================
+// ACTIVE MAINTENANCE CATEGORIES
+// ============================================
+
+export async function getReportCategories(req, res) {
+    try {
+        const { data, error } = await req.supabase
+            .from("categories")
+            .select("category_id, category_name, description")
+            .eq("is_active", true)
+            .order("category_name", { ascending: true });
+
+        if (error) throw error;
+
+        res.set("Cache-Control", "no-store");
+
+        return res.status(200).json({
+            success: true,
+            categories: data || []
+        });
+
+    } catch (error) {
+        console.error("Categories error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve categories."
+        });
+    }
+}
+
+
+// ============================================
+// MANAGE MAINTENANCE REPORT
+// ============================================
+
+export async function manageReport(req, res) {
+    try {
+        const { reportId } = req.params;
+
+        const {
+            categoryId,
+            priority,
+            status,
+            resolutionNotes
+        } = req.body || {};
+
+        const uuidPattern =
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+        if (!uuidPattern.test(reportId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid report ID."
+            });
+        }
+
+        const validCategoryType =
+            typeof categoryId === "number" ||
+            (
+                typeof categoryId === "string" &&
+                /^\d+$/.test(categoryId)
+            );
+
+        const parsedCategory = Number(categoryId);
+
+        if (
+            !validCategoryType ||
+            !Number.isSafeInteger(parsedCategory) ||
+            parsedCategory < 1
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select a valid category."
+            });
+        }
+
+        if (!["Low", "Medium", "High"].includes(priority)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select a valid priority."
+            });
+        }
+
+        if (!["Pending", "In Progress", "Resolved"].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select a valid status."
+            });
+        }
+
+        if (
+            resolutionNotes !== undefined &&
+            resolutionNotes !== null &&
+            typeof resolutionNotes !== "string"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid resolution notes."
+            });
+        }
+
+        const notes = typeof resolutionNotes === "string"
+            ? resolutionNotes.trim()
+            : "";
+
+        if (notes.length > 5000) {
+            return res.status(400).json({
+                success: false,
+                message: "Resolution notes cannot exceed 5000 characters."
+            });
+        }
+
+        if (status === "Resolved" && !notes) {
+            return res.status(400).json({
+                success: false,
+                message: "Resolution notes are required."
+            });
+        }
+
+        // Execute existing secure database function
+        const { data, error } = await req.supabase.rpc(
+            "manage_maintenance_report",
+            {
+                p_report_id: reportId,
+                p_category_id: parsedCategory,
+                p_priority: priority,
+                p_status: status,
+                p_resolution_notes:
+                    status === "Resolved" ? notes : null
+            }
+        );
+
+        if (error) {
+            console.error("Manage report RPC error:", error.message);
+
+            const knownErrors = {
+                "Access denied": 403,
+                "Maintenance report not found": 404,
+                "Invalid maintenance category": 400,
+                "Priority is required": 400,
+                "Status is required": 400,
+                "Resolution notes are required": 400
+            };
+
+            const errorStatus = knownErrors[error.message] || 500;
+
+            return res.status(errorStatus).json({
+                success: false,
+                message: errorStatus === 500
+                    ? "Unable to update maintenance report."
+                    : error.message
+            });
+        }
+
+        if (!data?.success) {
+            return res.status(400).json({
+                success: false,
+                message: "Report update failed."
+            });
+        }
+
+        res.set("Cache-Control", "no-store");
+
+        return res.status(200).json({
+            success: true,
+            message: "Maintenance report updated successfully.",
+            report: data
+        });
+
+    } catch (error) {
+        console.error("Manage report error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "An unexpected error occurred."
+        });
+    }
+}

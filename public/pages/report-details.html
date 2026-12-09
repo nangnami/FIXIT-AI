@@ -181,6 +181,136 @@
 
                             </section>
 
+
+                            <!-- MAINTENANCE REVIEW -->
+
+                            <section id="maintenanceReviewCard"
+                                    class="details-card hidden">
+
+                                <div class="details-card-heading">
+                                    <i data-lucide="clipboard-check"></i>
+                                    <h2>Maintenance Review</h2>
+                                </div>
+
+                                <div class="details-card-body">
+
+                                    <p class="review-description">
+                                        Review the maintenance concern and assign
+                                        its official category, priority, and status.
+                                    </p>
+
+                                    <div id="reviewSuggestion"
+                                        class="review-suggestion hidden">
+
+                                        <div class="review-suggestion-heading">
+                                            <i data-lucide="sparkles"></i>
+                                            <strong>Mock AI Recommendation</strong>
+                                        </div>
+
+                                        <p id="reviewSuggestionText"></p>
+
+                                        <button id="applyAIRecommendation"
+                                                class="review-ai-button"
+                                                type="button">
+                                            <i data-lucide="check"></i>
+                                            Use AI Recommendation
+                                        </button>
+
+                                    </div>
+
+                                    <form id="maintenanceReviewForm">
+
+                                        <div class="review-field">
+                                            <label for="reviewCategory">
+                                                Official Category *
+                                            </label>
+
+                                            <select id="reviewCategory" required>
+                                                <option value="">Select category</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="review-field">
+                                            <label for="reviewPriority">
+                                                Official Priority *
+                                            </label>
+
+                                            <select id="reviewPriority" required>
+                                                <option value="">Select priority</option>
+                                                <option value="Low">Low</option>
+                                                <option value="Medium">Medium</option>
+                                                <option value="High">High</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="review-field">
+                                            <label for="reviewStatus">
+                                                Maintenance Status *
+                                            </label>
+
+                                            <select id="reviewStatus" required>
+                                                <option value="Pending">Pending</option>
+                                                <option value="In Progress">In Progress</option>
+                                                <option value="Resolved">Resolved</option>
+                                            </select>
+                                        </div>
+
+                                        <div id="resolutionNotesGroup"
+                                            class="review-field hidden">
+
+                                            <label for="reviewResolutionNotes">
+                                                Resolution Notes *
+                                            </label>
+
+                                            <textarea
+                                                id="reviewResolutionNotes"
+                                                rows="5"
+                                                maxlength="5000"
+                                                placeholder="Describe how the maintenance concern was resolved."
+                                            ></textarea>
+
+                                            <small>
+                                                Required when marking a report as resolved.
+                                            </small>
+
+                                            <small id="resolutionCharacterCount">
+                                                0 / 5000
+                                            </small>
+
+                                        </div>
+
+                                        <div id="reviewError"
+                                            class="review-message review-error hidden"
+                                            role="alert"></div>
+
+                                        <div id="reviewSuccess"
+                                            class="review-message review-success hidden"
+                                            role="status"></div>
+
+                                        <button id="saveMaintenanceReview"
+                                                class="review-save-button"
+                                                type="submit">
+
+                                            <i data-lucide="save"></i>
+                                            Save Maintenance Update
+
+                                        </button>
+
+                                    </form>
+
+                                    <div class="review-security-note">
+                                        <i data-lucide="shield-check"></i>
+
+                                        <span>
+                                            Changes are recorded in the report's activity history.
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+
                             <!-- ACTIVITY HISTORY -->
 
                             <section class="details-card">
