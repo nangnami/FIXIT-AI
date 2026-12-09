@@ -1,3 +1,5 @@
+import { validateAIResult } from "./ai-contract.js";
+import { analyzeWithOllama } from "./ollama-ai.js";
 import { supabaseAdmin } from "./supabase.js";
 
 import {
@@ -14,12 +16,8 @@ export async function processReportAnalysis(reportId) {
 
         const mode = process.env.AI_MODE || "mock";
 
-        if (mode !== "mock") {
-
-            throw new Error(
-                "Unsupported AI classification mode."
-            );
-
+        if (!["mock", "ollama", "hybrid"].includes(mode)) {
+            throw new Error("Unsupported AI classification mode.");
         }
 
         // Retrieve saved maintenance report
@@ -60,44 +58,39 @@ export async function processReportAnalysis(reportId) {
 
         }
 
-        // Generate mock recommendations
+        // Generate AI recommendations
 
-        const result =
-            analyzeMaintenanceReport(report);
+        let result;
 
-        // Validate classification output
+        if (mode === "mock") {
 
-        const allowedCategories = [
+            result = analyzeMaintenanceReport(report);
 
-            "Electrical",
-            "Plumbing",
-            "Furniture",
-            "Structural",
-            "Others"
+        } else {
 
-        ];
+            try {
 
-        const allowedPriorities = [
+                result = await analyzeWithOllama(report);
 
-            "Low",
-            "Medium",
-            "High"
+            } catch (aiError) {
 
-        ];
+                if (mode !== "hybrid") {
+                    throw aiError;
+                }
 
-        if (
-            !allowedCategories.includes(result.category) ||
-            !allowedPriorities.includes(result.priority) ||
-            typeof result.reason !== "string" ||
-            !result.reason.trim() ||
-            result.reason.length > 2000
-        ) {
+                console.warn(
+                    "[AI] Ollama unavailable. Using rule-based fallback."
+                );
 
-            throw new Error(
-                "Invalid classification result."
-            );
+                result = analyzeMaintenanceReport(report);
+
+            }
 
         }
+
+         // Validate classification output
+
+        result = validateAIResult(result);
 
         // Save recommendations using existing RPC
 
@@ -136,7 +129,7 @@ export async function processReportAnalysis(reportId) {
         }
 
         console.log(
-            `[MOCK AI] Analysis completed: ${reportId}`
+            `[AI - ${result.provider}] Analysis completed: ${reportId}`
         );
 
         console.log(
@@ -157,14 +150,14 @@ export async function processReportAnalysis(reportId) {
 
             priority: result.priority,
 
-            provider: "mock"
+            provider: result.provider
 
         };
 
     } catch (error) {
 
         console.error(
-            "[MOCK AI] Analysis error:",
+            "[AI] Analysis error:",
             error.message
         );
 
