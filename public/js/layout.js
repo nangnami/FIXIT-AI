@@ -49,7 +49,7 @@ const navigation = [
                 name: "User Management",
                 icon: "users",
                 page: "users.html",
-                ready: false
+                ready: true
             }
         ]
     },

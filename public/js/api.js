@@ -444,3 +444,64 @@ export const ManagementAPI = {
         );
     }
 };
+
+// ==========================================
+// USER MANAGEMENT API
+// ==========================================
+
+export const UsersAPI = {
+
+    getAllUsers({
+        page = 1,
+        limit = 10,
+        role = "",
+        status = "",
+        search = "",
+        sort = "newest"
+    } = {}) {
+
+        const params = new URLSearchParams({
+            page: String(page),
+            limit: String(limit),
+            sort
+        });
+
+        if (role) params.set("role", role);
+        if (status) params.set("status", status);
+        if (search) params.set("search", search);
+
+        return apiRequest(
+            `/users?${params.toString()}`,
+            { authenticated: true }
+        );
+    },
+
+    getUserDetails(userId) {
+        return apiRequest(
+            `/users/${encodeURIComponent(userId)}`,
+            { authenticated: true }
+        );
+    },
+
+    updateRole(userId, role) {
+        return apiRequest(
+            `/users/${encodeURIComponent(userId)}/role`,
+            {
+                method: "PATCH",
+                authenticated: true,
+                body: { role }
+            }
+        );
+    },
+
+    updateStatus(userId, isActive) {
+        return apiRequest(
+            `/users/${encodeURIComponent(userId)}/status`,
+            {
+                method: "PATCH",
+                authenticated: true,
+                body: { isActive }
+            }
+        );
+    }
+};

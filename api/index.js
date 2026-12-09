@@ -6,6 +6,7 @@ import { fileURLToPath } from "url";
 import authRoutes from "../server/routes/auth.routes.js";
 import dashboardRoutes from "../server/routes/dashboard.routes.js";
 import reportsRoutes from "../server/routes/reports.routes.js";
+import usersRoutes from "../server/routes/users.routes.js";
 
 dotenv.config();
 
@@ -72,6 +73,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/reports", reportsRoutes);
+app.use("/api/users", usersRoutes);
 // ===================================
 // UNKNOWN API ROUTES
 // ===================================

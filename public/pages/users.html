@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Management | FIXIT AI</title>
+
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/reports.css">
+    <link rel="stylesheet" href="/css/all-reports.css">
+    <link rel="stylesheet" href="/css/users.css">
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+
+<body>
+
+    <div id="pageLoading" class="page-loading">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p>Loading user management...</p>
+        </div>
+    </div>
+
+    <div id="appLayout" class="app-layout hidden">
+
+        <aside id="appSidebar" class="app-sidebar"></aside>
+        <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+        <main class="app-main">
+
+            <header id="appHeader" class="app-header"></header>
+
+            <div class="app-content users-page">
+
+                <section class="management-banner">
+                    <div>
+                        <span class="management-eyebrow">
+                            SYSTEM ADMINISTRATION
+                        </span>
+
+                        <h1>User Management</h1>
+
+                        <p>
+                            Manage user accounts, assign roles,
+                            and control access to FIXIT AI.
+                        </p>
+                    </div>
+
+                    <div class="management-banner-icon">
+                        <i data-lucide="users"></i>
+                    </div>
+                </section>
+
+                <section id="userStats" class="users-stats"></section>
+
+                <section class="management-panel">
+
+                    <div class="management-panel-header">
+                        <div>
+                            <h2>System Users</h2>
+                            <p>View and manage registered accounts.</p>
+                        </div>
+
+                        <button id="refreshUsers"
+                            class="management-secondary-button"
+                            type="button">
+                            <i data-lucide="refresh-cw"></i>
+                            Refresh
+                        </button>
+                    </div>
+
+                    <div class="management-tabs">
+
+                        <button class="management-tab active"
+                            data-status="" aria-pressed="true">
+                            All Users
+                        </button>
+
+                        <button class="management-tab"
+                            data-status="active" aria-pressed="false">
+                            Active
+                        </button>
+
+                        <button class="management-tab"
+                            data-status="inactive" aria-pressed="false">
+                            Inactive
+                        </button>
+
+                    </div>
+
+                    <div class="management-filters users-filters">
+
+                        <div class="management-search">
+                            <i data-lucide="search"></i>
+                            <input id="searchInput"
+                                type="search"
+                                maxlength="100"
+                                placeholder="Search name or email..."
+                                aria-label="Search users">
+                        </div>
+
+                        <select id="roleFilter" aria-label="Filter by role">
+                            <option value="">All Roles</option>
+                            <option value="Admin">Admin</option>
+                            <option value="Maintenance Staff">
+                                Maintenance Staff
+                            </option>
+                            <option value="Reporter">Reporter</option>
+                        </select>
+
+                        <select id="sortFilter" aria-label="Sort users">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="name">Name A-Z</option>
+                        </select>
+
+                        <button id="resetFilters"
+                            class="management-secondary-button"
+                            type="button">
+                            <i data-lucide="filter-x"></i>
+                            Reset
+                        </button>
+
+                    </div>
+
+                    <div id="pageFeedback"
+                        class="users-feedback hidden"
+                        role="status">
+                    </div>
+
+                    <div id="listError"
+                        class="alert alert-error hidden"
+                        role="alert">
+                    </div>
+
+                    <div id="usersTableContainer" aria-live="polite">
+                        <div class="management-empty">
+                            Loading users...
+                        </div>
+                    </div>
+
+                    <div class="management-pagination">
+
+                        <div id="paginationInfo">Showing 0 users</div>
+
+                        <div class="management-pagination-actions">
+
+                            <select id="pageSize" aria-label="Users per page">
+                                <option value="5">5 per page</option>
+                                <option value="10" selected>10 per page</option>
+                                <option value="20">20 per page</option>
+                                <option value="50">50 per page</option>
+                            </select>
+
+                            <div id="paginationButtons"
+                                class="users-pagination-buttons">
+                            </div>
+
+                        </div>
+                    </div>
+
+                </section>
+
+                <footer class="dashboard-footer">
+                    FIXIT AI &copy; 2026 &mdash;
+                    Cebu Technological University Main Campus
+                </footer>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ACCOUNT MANAGEMENT MODAL -->
+
+    <dialog id="userModal" class="users-modal"
+        aria-labelledby="modalTitle">
+
+        <div class="users-modal-header">
+            <div>
+                <h2 id="modalTitle">Manage Account</h2>
+                <p>Review account details and permissions.</p>
+            </div>
+
+            <button id="closeModal"
+                class="users-icon-button"
+                type="button"
+                aria-label="Close account details">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <div class="users-modal-body">
+
+            <div id="modalLoading" class="management-empty">
+                Loading account...
+            </div>
+
+            <div id="modalContent" class="hidden">
+
+                <div class="users-profile-card">
+                    <div id="modalAvatar" class="users-avatar large">U</div>
+
+                    <div class="users-profile-info">
+                        <h3 id="modalName"></h3>
+                        <p id="modalEmail"></p>
+                        <div id="modalBadges" class="users-badge-group"></div>
+                    </div>
+                </div>
+
+                <div class="users-account-meta">
+                    <div>
+                        <span>Registered</span>
+                        <strong id="modalCreated"></strong>
+                    </div>
+                    <div>
+                        <span>Last updated</span>
+                        <strong id="modalUpdated"></strong>
+                    </div>
+                </div>
+
+                <div id="selfNotice" class="users-notice hidden">
+                    <i data-lucide="shield-check"></i>
+                    <p>
+                        This is your own administrator account.
+                        You cannot change your own role or account status.
+                    </p>
+                </div>
+
+                <section class="users-modal-section">
+
+                    <h3>Account Role</h3>
+
+                    <p>
+                        Roles determine which system modules
+                        and actions a user can access.
+                    </p>
+
+                    <label for="modalRole">Assigned role</label>
+
+                    <select id="modalRole">
+                        <option value="Reporter">Reporter</option>
+                        <option value="Maintenance Staff">
+                            Maintenance Staff
+                        </option>
+                        <option value="Admin">Admin</option>
+                    </select>
+
+                    <div id="roleDescription" class="users-role-description">
+                    </div>
+
+                    <button id="saveRole"
+                        class="users-primary-button"
+                        type="button">
+                        <i data-lucide="save"></i>
+                        Save Role
+                    </button>
+
+                </section>
+
+                <section class="users-modal-section">
+
+                    <h3>Account Status</h3>
+
+                    <p id="statusDescription"></p>
+
+                    <button id="toggleStatus"
+                        class="users-status-button"
+                        type="button">
+                    </button>
+
+                </section>
+
+            </div>
+
+            <div id="modalFeedback"
+                class="users-feedback hidden"
+                role="status">
+            </div>
+
+        </div>
+
+        <div class="users-modal-footer">
+            <button id="cancelModal"
+                class="management-secondary-button"
+                type="button">
+                Close
+            </button>
+        </div>
+
+    </dialog>
+
+    <script type="module" src="/js/users.js"></script>
+
+</body>
+</html>
