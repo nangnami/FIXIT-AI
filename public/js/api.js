@@ -565,3 +565,47 @@ export const NotificationsAPI = {
         );
     }
 };
+
+// ==========================================
+// PROFILE API
+// ==========================================
+
+export const ProfileAPI = {
+
+    getProfile() {
+        return apiRequest("/profile", {
+            authenticated: true
+        });
+    },
+
+    updateProfile(profileData) {
+        return apiRequest("/profile", {
+            method: "PATCH",
+            authenticated: true,
+            body: profileData
+        });
+    },
+
+    changePassword(passwordData) {
+        return apiRequest("/profile/password", {
+            method: "PATCH",
+            authenticated: true,
+            body: passwordData
+        });
+    }
+};
+
+export const RecoveryAPI = {
+
+    requestReset(email) {
+        return apiRequest("/auth/forgot-password", {
+            method: "POST",
+            body: { email }
+        });
+    },
+
+    getConfig() {
+        return apiRequest("/auth/recovery-config");
+    }
+
+};

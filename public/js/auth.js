@@ -247,27 +247,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     // FORGOT PASSWORD
     // ===================================
 
-    const forgotPassword = document.getElementById(
-        "forgotPassword"
-    );
-
-    if (forgotPassword) {
-
-        forgotPassword.addEventListener(
-            "click",
-            event => {
-
-                event.preventDefault();
-
-                showMessage(
-                    "Password recovery will be available in a later update."
-                );
-
-            }
-        );
-
-    }
-
     // ===================================
     // REGISTRATION
     // ===================================

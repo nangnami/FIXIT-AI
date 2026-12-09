@@ -60,7 +60,7 @@ const navigation = [
                 name: "My Profile",
                 icon: "circle-user",
                 page: "profile.html",
-                ready: false
+                ready: true
             }
         ]
     }
@@ -85,7 +85,7 @@ export function escapeHTML(value) {
 }
 
 export function formatDate(value) {
-    if (!value) return "—";
+    if (!value) return "â€”";
 
     return new Intl.DateTimeFormat("en-PH", {
         month: "short",

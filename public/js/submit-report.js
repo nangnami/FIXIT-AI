@@ -183,10 +183,10 @@ photoInput.addEventListener("change", () => {
 
     }
 
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size > 4 * 1024 * 1024) {
 
         showPhotoError(
-            "Photo must not exceed 5 MB."
+            "Photo must not exceed 4 MB."
         );
 
         return;

@@ -8,6 +8,7 @@ import dashboardRoutes from "../server/routes/dashboard.routes.js";
 import reportsRoutes from "../server/routes/reports.routes.js";
 import usersRoutes from "../server/routes/users.routes.js";
 import notificationsRoutes from "../server/routes/notifications.routes.js";
+import profileRoutes from "../server/routes/profile.routes.js";
 
 dotenv.config();
 
@@ -23,6 +24,51 @@ const __dirname = path.dirname(__filename);
 // ===================================
 
 app.disable("x-powered-by");
+
+const supabaseOrigin = new URL(
+    process.env.SUPABASE_URL
+).origin;
+
+const contentSecurityPolicy = [
+    "default-src 'self'",
+    "script-src 'self' https://unpkg.com https://cdn.jsdelivr.net",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    `img-src 'self' data: blob: ${supabaseOrigin}`,
+    `connect-src 'self' ${supabaseOrigin}`,
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'"
+].join("; ");
+
+app.use((req, res, next) => {
+
+    res.setHeader(
+        "Content-Security-Policy",
+        contentSecurityPolicy
+    );
+
+    res.setHeader(
+        "Permissions-Policy",
+        "camera=(), microphone=(), geolocation=()"
+    );
+
+    if (process.env.VERCEL) {
+        res.setHeader(
+            "Strict-Transport-Security",
+            "max-age=31536000"
+        );
+    }
+
+    next();
+});
+
+app.use("/api", (req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
+    next();
+});
+
 
 app.use((req, res, next) => {
 
@@ -76,6 +122,7 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/reports", reportsRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/notifications", notificationsRoutes);
+app.use("/api/profile", profileRoutes);
 // ===================================
 // UNKNOWN API ROUTES
 // ===================================

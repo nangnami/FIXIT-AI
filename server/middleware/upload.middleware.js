@@ -11,7 +11,7 @@ const upload = multer({
     storage: multer.memoryStorage(),
 
     limits: {
-        fileSize: 5 * 1024 * 1024,
+        fileSize: 4 * 1024 * 1024,
         files: 1,
         fields: 0
     },
@@ -46,7 +46,7 @@ export function uploadPhoto(req, res, next) {
 
                 message:
                     error.code === "LIMIT_FILE_SIZE"
-                        ? "Photo must not exceed 5 MB."
+                        ? "Photo must not exceed 4 MB."
                         : error.message
 
             });

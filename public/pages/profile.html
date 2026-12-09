@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | FIXIT AI</title>
+
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/reports.css">
+    <link rel="stylesheet" href="/css/all-reports.css">
+    <link rel="stylesheet" href="/css/profile.css">
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<div id="pageLoading" class="page-loading">
+    <div class="loading-content">
+        <div class="spinner"></div>
+        <p id="loadingMessage">Loading your profile...</p>
+    </div>
+</div>
+
+<div id="appLayout" class="app-layout hidden">
+
+    <aside id="appSidebar" class="app-sidebar"></aside>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <main class="app-main">
+
+        <header id="appHeader" class="app-header"></header>
+
+        <div class="app-content profile-page">
+
+            <section class="management-banner">
+                <div>
+                    <span class="management-eyebrow">
+                        YOUR ACCOUNT
+                    </span>
+                    <h1>My Profile</h1>
+                    <p>Manage your personal information and account security.</p>
+                </div>
+
+                <div class="management-banner-icon">
+                    <i data-lucide="circle-user-round"></i>
+                </div>
+            </section>
+
+            <div class="pf-grid">
+
+                <aside class="pf-overview">
+
+                    <section class="pf-card pf-summary">
+
+                        <div class="pf-cover"></div>
+
+                        <div id="profileAvatar" class="pf-avatar">
+                            U
+                        </div>
+
+                        <div class="pf-summary-content">
+
+                            <h2 id="profileName">User</h2>
+
+                            <p id="profileEmail"></p>
+
+                            <div class="pf-badges">
+                                <span id="profileRole" class="pf-role"></span>
+                                <span id="profileStatus" class="pf-status"></span>
+                            </div>
+
+                            <div class="pf-account-details">
+
+                                <div class="pf-detail">
+                                    <span>
+                                        <i data-lucide="shield"></i>
+                                        Account role
+                                    </span>
+                                    <strong id="accountRole">-</strong>
+                                </div>
+
+                                <div class="pf-detail">
+                                    <span>
+                                        <i data-lucide="calendar-days"></i>
+                                        Member since
+                                    </span>
+                                    <strong id="memberSince">-</strong>
+                                </div>
+
+                                <div class="pf-detail">
+                                    <span>
+                                        <i data-lucide="clock"></i>
+                                        Last updated
+                                    </span>
+                                    <strong id="lastUpdated">-</strong>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <section class="pf-card pf-help">
+
+                        <div class="pf-help-icon">
+                            <i data-lucide="info"></i>
+                        </div>
+
+                        <h3>Account information</h3>
+
+                        <p>Your email, role, and account status cannot be edited from this page. Contact your system administrator for assistance.</p>
+
+                    </section>
+
+                </aside>
+
+                <div class="pf-main">
+
+                    <section class="pf-card">
+
+                        <div class="pf-card-header">
+
+                            <div class="pf-heading-icon">
+                                <i data-lucide="user-round"></i>
+                            </div>
+
+                            <div>
+                                <h2>Personal Information</h2>
+                                <p>Update your name and view your account details.</p>
+                            </div>
+
+                        </div>
+
+                        <form id="personalForm" class="pf-form">
+
+                            <div id="personalFeedback"
+                                class="pf-feedback hidden"
+                                role="status"></div>
+
+                            <div class="pf-form-grid">
+
+                                <div class="pf-field">
+                                    <label for="firstName">First Name</label>
+                                    <input id="firstName"
+                                        type="text"
+                                        autocomplete="given-name"
+                                        maxlength="100"
+                                        required>
+                                </div>
+
+                                <div class="pf-field">
+                                    <label for="lastName">Last Name</label>
+                                    <input id="lastName"
+                                        type="text"
+                                        autocomplete="family-name"
+                                        maxlength="100"
+                                        required>
+                                </div>
+
+                            </div>
+
+                            <div class="pf-field">
+
+                                <label for="emailAddress">Email Address</label>
+
+                                <div class="pf-input-wrap">
+                                    <input id="emailAddress"
+                                        type="email"
+                                        readonly>
+                                    <i data-lucide="lock-keyhole"></i>
+                                </div>
+
+                                <small>Your registered email address is read-only.</small>
+
+                            </div>
+
+                            <div class="pf-form-grid">
+
+                                <div class="pf-field">
+                                    <label for="roleField">Account Role</label>
+                                    <input id="roleField" type="text" readonly>
+                                </div>
+
+                                <div class="pf-field">
+                                    <label for="statusField">Account Status</label>
+                                    <input id="statusField" type="text" readonly>
+                                </div>
+
+                            </div>
+
+                            <div class="pf-form-actions">
+
+                                <button id="resetProfile"
+                                    class="pf-secondary"
+                                    type="button"
+                                    disabled>
+                                    <i data-lucide="rotate-ccw"></i>
+                                    Reset
+                                </button>
+
+                                <button id="saveProfile"
+                                    class="pf-primary"
+                                    type="submit"
+                                    disabled>
+                                    <i data-lucide="save"></i>
+                                    Save Changes
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </section>
+
+                    <section class="pf-card">
+
+                        <div class="pf-card-header">
+
+                            <div class="pf-heading-icon">
+                                <i data-lucide="shield-check"></i>
+                            </div>
+
+                            <div>
+                                <h2>Account Security</h2>
+                                <p>Keep your account protected with a strong password.</p>
+                            </div>
+
+                        </div>
+
+                        <form id="passwordForm" class="pf-form">
+
+                            <div id="passwordFeedback"
+                                class="pf-feedback hidden"
+                                role="status"></div>
+
+                            <div class="pf-field">
+
+                                <label for="currentPassword">
+                                    Current Password
+                                </label>
+
+                                <div class="pf-input-wrap">
+
+                                    <input id="currentPassword"
+                                        type="password"
+                                        autocomplete="current-password"
+                                        required>
+
+                                    <button class="pf-password-toggle"
+                                        type="button"
+                                        data-target="currentPassword"
+                                        aria-label="Show current password"
+                                        aria-pressed="false">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                            <div class="pf-field">
+
+                                <label for="newPassword">New Password</label>
+
+                                <div class="pf-input-wrap">
+
+                                    <input id="newPassword"
+                                        type="password"
+                                        autocomplete="new-password"
+                                        minlength="8"
+                                        maxlength="72"
+                                        required>
+
+                                    <button class="pf-password-toggle"
+                                        type="button"
+                                        data-target="newPassword"
+                                        aria-label="Show new password"
+                                        aria-pressed="false">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+
+                                </div>
+
+                                <small>Use at least 8 characters and a unique password.</small>
+
+                            </div>
+
+                            <div class="pf-field">
+
+                                <label for="confirmPassword">
+                                    Confirm New Password
+                                </label>
+
+                                <div class="pf-input-wrap">
+
+                                    <input id="confirmPassword"
+                                        type="password"
+                                        autocomplete="new-password"
+                                        minlength="8"
+                                        maxlength="72"
+                                        required>
+
+                                    <button class="pf-password-toggle"
+                                        type="button"
+                                        data-target="confirmPassword"
+                                        aria-label="Show confirmation password"
+                                        aria-pressed="false">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                            <div class="pf-security-note">
+                                <i data-lucide="shield-alert"></i>
+                                <p>After changing your password, you will need to sign in again.</p>
+                            </div>
+
+                            <div class="pf-form-actions">
+
+                                <button id="clearPassword"
+                                    class="pf-secondary"
+                                    type="button">
+                                    Clear
+                                </button>
+
+                                <button id="changePassword"
+                                    class="pf-primary"
+                                    type="submit">
+                                    <i data-lucide="key-round"></i>
+                                    Change Password
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </section>
+
+                </div>
+
+            </div>
+
+            <footer class="dashboard-footer">
+                FIXIT AI &copy; 2026 &mdash;
+                Cebu Technological University Main Campus
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script type="module" src="/js/profile.js"></script>
+
+</body>
+</html>
