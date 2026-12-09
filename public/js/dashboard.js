@@ -73,6 +73,12 @@ function renderWelcome(user) {
             Manage Reports
         `;
 
+        action.disabled = false;
+
+        action.onclick = () => {
+            window.location.href = "/pages/all-reports.html";
+        };
+
     } else if (user.role === "Maintenance Staff") {
 
         description.textContent =
@@ -83,6 +89,12 @@ function renderWelcome(user) {
             View All Reports
         `;
 
+        action.disabled = false;
+
+        action.onclick = () => {
+            window.location.href = "/pages/all-reports.html";
+        };
+
     } else {
 
         description.textContent =
@@ -92,19 +104,13 @@ function renderWelcome(user) {
             <i data-lucide="plus"></i>
             Submit New Report
         `;
+
         action.disabled = false;
 
-action.title = "Submit a maintenance report";
-
-action.onclick = () => {
-
-    window.location.href =
-        "/pages/submit-report.html";
-
-};
-
+        action.onclick = () => {
+            window.location.href = "/pages/submit-report.html";
+        };
     }
-
 }
 
 // ===================================

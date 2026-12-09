@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>All Reports | FIXIT AI</title>
+
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/reports.css">
+    <link rel="stylesheet" href="/css/all-reports.css">
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+
+<body>
+
+    <div id="pageLoading" class="page-loading">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p>Loading maintenance reports...</p>
+        </div>
+    </div>
+
+    <div id="appLayout" class="app-layout hidden">
+
+        <aside id="appSidebar" class="app-sidebar"></aside>
+        <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+        <main class="app-main">
+
+            <header id="appHeader" class="app-header"></header>
+
+            <div class="app-content">
+
+                <section class="management-banner">
+                    <div>
+                        <span class="management-eyebrow">
+                            MAINTENANCE MANAGEMENT
+                        </span>
+
+                        <h1>All Maintenance Reports</h1>
+
+                        <p>
+                            Review, prioritize, and manage campus
+                            maintenance concerns in one place.
+                        </p>
+                    </div>
+
+                    <div class="management-banner-icon">
+                        <i data-lucide="clipboard-list"></i>
+                    </div>
+                </section>
+
+                <section id="allReportStats" class="stats-grid">
+                </section>
+
+                <section class="management-panel">
+
+                    <div class="management-panel-header">
+                        <div>
+                            <h2>Maintenance Reports</h2>
+                            <p>Monitor and review submitted reports.</p>
+                        </div>
+
+                        <button
+                            id="refreshReports"
+                            class="management-secondary-button"
+                            type="button"
+                        >
+                            <i data-lucide="refresh-cw"></i>
+                            Refresh
+                        </button>
+                    </div>
+
+                    <div class="management-tabs">
+                        <button class="management-tab active" data-status="">
+                            All Reports
+                        </button>
+
+                        <button class="management-tab" data-status="Pending">
+                            Pending
+                        </button>
+
+                        <button class="management-tab" data-status="In Progress">
+                            In Progress
+                        </button>
+
+                        <button class="management-tab" data-status="Resolved">
+                            Resolved
+                        </button>
+                    </div>
+
+                    <div class="management-filters">
+
+                        <div class="management-search">
+                            <i data-lucide="search"></i>
+
+                            <input
+                                id="searchInput"
+                                type="search"
+                                placeholder="Search reports..."
+                                aria-label="Search reports"
+                            >
+                        </div>
+
+                        <select id="priorityFilter" aria-label="Official priority">
+                            <option value="">All Priorities</option>
+                            <option value="Unassigned">Unassigned</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+
+                        <select id="categoryFilter" aria-label="Official category">
+                            <option value="">All Categories</option>
+                        </select>
+
+                        <select id="sortFilter" aria-label="Sort reports">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                        </select>
+
+                        <button
+                            id="resetFilters"
+                            class="management-secondary-button"
+                            type="button"
+                        >
+                            <i data-lucide="filter-x"></i>
+                            Reset
+                        </button>
+
+                    </div>
+
+                    <div
+                        id="listError"
+                        class="alert alert-error hidden"
+                        role="alert"
+                    ></div>
+
+                    <div id="reportsTableContainer" aria-live="polite">
+                        <div class="management-empty">
+                            Loading reports...
+                        </div>
+                    </div>
+
+                    <div class="management-pagination">
+
+                        <div id="paginationInfo">
+                            Showing 0 reports
+                        </div>
+
+                        <div class="management-pagination-actions">
+
+                            <select id="pageSize" aria-label="Reports per page">
+                                <option value="5">5 per page</option>
+                                <option value="10" selected>10 per page</option>
+                                <option value="20">20 per page</option>
+                                <option value="50">50 per page</option>
+                            </select>
+
+                            <div id="paginationButtons"></div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <footer class="dashboard-footer">
+                    FIXIT AI &copy; 2026 —
+                    Cebu Technological University Main Campus
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script type="module" src="/js/all-reports.js"></script>
+
+</body>
+</html>
