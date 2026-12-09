@@ -1086,7 +1086,12 @@ export async function getReportDetails(req, res) {
                 is_owner:
                     report.reported_by === req.user.id,
 
-                can_manage: canManageReports
+                can_manage:
+                    canManageReports &&
+                    (
+                        req.user.role === "Admin" ||
+                        report.reported_by !== req.user.id
+                    )
 
             }
 
@@ -1529,6 +1534,7 @@ export async function manageReport(req, res) {
 
             const knownErrors = {
                 "Access denied": 403,
+                "You cannot manage your own submitted report": 403,
                 "Maintenance report not found": 404,
                 "Invalid maintenance category": 400,
                 "Priority is required": 400,
