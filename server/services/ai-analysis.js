@@ -1,10 +1,7 @@
+﻿import { analyzeWithML } from "./ml-ai.js";
 import { validateAIResult } from "./ai-contract.js";
 import { analyzeWithOllama } from "./ollama-ai.js";
 import { supabaseAdmin } from "./supabase.js";
-
-import {
-    analyzeMaintenanceReport
-} from "./mock-ai.js";
 
 // ===================================
 // AUTOMATIC REPORT ANALYSIS
@@ -14,9 +11,9 @@ export async function processReportAnalysis(reportId) {
 
     try {
 
-        const mode = process.env.AI_MODE || "mock";
+        const mode = process.env.AI_MODE || "ml";
 
-        if (!["mock", "ollama", "hybrid"].includes(mode)) {
+        if (!["ml", "ollama", "hybrid"].includes(mode)) {
             throw new Error("Unsupported AI classification mode.");
         }
 
@@ -62,9 +59,9 @@ export async function processReportAnalysis(reportId) {
 
         let result;
 
-        if (mode === "mock") {
+        if (mode === "ml") {
 
-            result = analyzeMaintenanceReport(report);
+            result = analyzeWithML(report);
 
         } else {
 
@@ -79,16 +76,16 @@ export async function processReportAnalysis(reportId) {
                 }
 
                 console.warn(
-                    "[AI] Ollama unavailable. Using rule-based fallback."
+                    "[AI] Ollama unavailable. Using Naive Bayes ML fallback."
                 );
 
-                result = analyzeMaintenanceReport(report);
+                result = analyzeWithML(report);
 
             }
 
         }
 
-         // Validate classification output
+        // Validate classification output
 
         result = validateAIResult(result);
 
@@ -237,3 +234,4 @@ export async function processReportAnalysis(reportId) {
     }
 
 }
+

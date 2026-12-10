@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+﻿import { randomUUID } from "node:crypto";
 
 import {
     supabaseAdmin
@@ -167,7 +167,7 @@ export async function submitReport(req, res) {
         }
 
         // ===================================
-        // AUTOMATIC MOCK AI ANALYSIS
+        // AUTOMATIC AI ANALYSIS
         // ===================================
 
         let analysisResult = {
@@ -1576,3 +1576,4 @@ export async function manageReport(req, res) {
         });
     }
 }
+
