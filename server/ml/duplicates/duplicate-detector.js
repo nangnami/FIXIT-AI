@@ -10,9 +10,7 @@ import {
     cosineSimilarity
 } from "../similarity/cosine-similarity.js";
 
-import {
-    normalizeLocation
-} from "../similarity/location-similarity.js";
+
 
 import {
     calculateDuplicateScore,
@@ -229,11 +227,37 @@ function prepareReport(report, config) {
             config.includeBigrams
     });
 
-    const location = normalizeLocation({
+    const location = {
         building: report.building,
         floor: report.floor,
         room: report.room
-    });
+    };
+
+    // Validate raw location fields without normalizing them.
+    // The location similarity module owns normalization.
+    for (const value of Object.values(location)) {
+        if (value === null || value === undefined) {
+            continue;
+        }
+
+        if (
+            typeof value !== "string" &&
+            typeof value !== "number"
+        ) {
+            throw new TypeError(
+                "Location field must be a string or number."
+            );
+        }
+
+        if (
+            typeof value === "number" &&
+            !Number.isFinite(value)
+        ) {
+            throw new TypeError(
+                "Invalid numerical location field."
+            );
+        }
+    }
 
     return {
         ...identity,

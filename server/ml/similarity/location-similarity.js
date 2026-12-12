@@ -90,14 +90,22 @@ export function normalizeFloor(value) {
 
     if (!floor) return "";
 
-    if (Object.hasOwn(floorAliases, floor)) {
-        return floorAliases[floor];
-    }
+    // Remove repeated floor labels until stable.
+    let previous;
 
-    floor = floor
-        .replace(/^floor\s+/, "")
-        .replace(/\s+floor$/, "")
-        .trim();
+    do {
+        previous = floor;
+
+        floor = floor
+            .replace(/^floor(?:\s+|$)/, "")
+            .replace(/(?:\s+|^)floor$/, "")
+            .trim();
+
+        floor = normalizeLocationText(floor);
+
+    } while (floor !== previous);
+
+    if (!floor) return "";
 
     if (Object.hasOwn(floorAliases, floor)) {
         return floorAliases[floor];
@@ -119,10 +127,30 @@ export function normalizeFloor(value) {
  * meaningful room identifiers.
  */
 export function normalizeRoom(value) {
-    return normalizeLocationText(value)
-        .replace(/^(?:room|rm\.?)\s*#?\s+(?=\S)/, "")
-        .replace(/^#\s*/, "")
-        .trim();
+    let room = normalizeLocationText(value);
+
+    if (!room) return "";
+
+    // Strip recognized labels and hash prefixes
+    // without removing meaningful room identifiers.
+    let previous;
+
+    do {
+        previous = room;
+
+        room = room
+            .replace(
+                /^(?:room|rm\.?)(?:\s+|(?=#)|$)/,
+                ""
+            )
+            .replace(/^#\s*/, "")
+            .trim();
+
+        room = normalizeLocationText(room);
+
+    } while (room !== previous);
+
+    return room;
 }
 
 /**
