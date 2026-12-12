@@ -1,0 +1,80 @@
+
+FIXIT AI - VALIDATION DATASET AUDIT
+{
+  trainingVersion: 'multilingual-v0.1',
+  validationVersion: 'synthetic-validation-v0.2',
+  trainingSamples: 180,
+  developmentSamples: 45,
+  validationSamples: 150,
+  jaccardThreshold: 0.6,
+  cosineThreshold: 0.8
+}
+
+CROSS-DATASET COMPARISON SUMMARY
+┌─────────┬─────────────────────────────┬───────┬──────────────┬────────────────┐
+│ (index) │ Comparison                  │ Pairs │ ExactMatches │ NearDuplicates │
+├─────────┼─────────────────────────────┼───────┼──────────────┼────────────────┤
+│ 0       │ 'Training vs Development'   │ 8100  │ 0            │ 4              │
+│ 1       │ 'Training vs Validation'    │ 27000 │ 0            │ 0              │
+│ 2       │ 'Development vs Validation' │ 6750  │ 0            │ 0              │
+│ 3       │ 'Within Validation'         │ 11175 │ 0            │ 0              │
+└─────────┴─────────────────────────────┴───────┴──────────────┴────────────────┘
+
+EXACT MATCHES
+No normalized exact matches found.
+
+FLAGGED NEAR-DUPLICATE PAIRS
+┌─────────┬───────────────────────────┬───────────────┬────────┬──────────┬──────────┐
+│ (index) │ Comparison                │ Left          │ Right  │ Jaccard  │ Cosine   │
+├─────────┼───────────────────────────┼───────────────┼────────┼──────────┼──────────┤
+│ 0       │ 'Training vs Development' │ 'TR-CEB-0003' │ 'CE02' │ '0.8750' │ '0.9354' │
+│ 1       │ 'Training vs Development' │ 'TR-CEB-0021' │ 'CE11' │ '0.8750' │ '0.9354' │
+│ 2       │ 'Training vs Development' │ 'TR-CEB-0017' │ 'CE09' │ '0.7500' │ '0.8581' │
+│ 3       │ 'Training vs Development' │ 'TR-MX-0005'  │ 'MX02' │ '0.6364' │ '0.7778' │
+└─────────┴───────────────────────────┴───────────────┴────────┴──────────┴──────────┘
+
+------------------------
+TR-CEB-0003 vs CE02
+Jaccard: 0.8750
+Cosine: 0.9354
+Left: Dili na motuyok ang bentilador sa lawak
+Right: Dili na motuyok ang bentilador sa among lawak.
+Labels: Electrical/Medium vs Electrical/Medium
+
+------------------------
+TR-CEB-0021 vs CE11
+Jaccard: 0.8750
+Cosine: 0.9354
+Left: Dili na masirado ang bintana sa lawak
+Right: Dili na masirado ang bintana sa among lawak.
+Labels: Structural/Medium vs Structural/Medium
+
+------------------------
+TR-CEB-0017 vs CE09
+Jaccard: 0.7500
+Cosine: 0.8581
+Left: Hapit na matumba ang dako nga aparador duol sa mga estudyante
+Right: Hapit na matumba ang dakong aparador duol sa mga estudyante.
+Labels: Furniture/High vs Furniture/High
+
+------------------------
+TR-MX-0005 vs MX02
+Jaccard: 0.6364
+Cosine: 0.7778
+Left: Dili na moandar ang exhaust fan sa comfort room
+Right: Ang electric fan sa lecture room dili na moandar.
+Labels: Electrical/Medium vs Electrical/Medium
+
+FINAL AUDIT SUMMARY
+{
+  totalComparisons: 53025,
+  exactMatches: 0,
+  flaggedNearDuplicates: 4,
+  exactMatchCheck: 'PASS',
+  semanticReview: 'Pending',
+  independentLabelReview: 'Pending',
+  evaluationAuthorized: false
+}
+
+Lexical similarity cannot reliably detect translated or paraphrased semantic duplicates.
+All flagged pairs require human review.

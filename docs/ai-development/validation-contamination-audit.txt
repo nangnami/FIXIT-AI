@@ -1,0 +1,98 @@
+
+FIXIT AI - VALIDATION DATASET AUDIT
+{
+  trainingVersion: 'multilingual-v0.1',
+  validationVersion: 'synthetic-validation-v0.1',
+  trainingSamples: 180,
+  developmentSamples: 45,
+  validationSamples: 150,
+  jaccardThreshold: 0.6,
+  cosineThreshold: 0.8
+}
+
+CROSS-DATASET COMPARISON SUMMARY
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé (index) Γöé Comparison                  Γöé Pairs Γöé ExactMatches Γöé NearDuplicates Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé 0       Γöé 'Training vs Development'   Γöé 8100  Γöé 0            Γöé 4              Γöé
+Γöé 1       Γöé 'Training vs Validation'    Γöé 27000 Γöé 0            Γöé 2              Γöé
+Γöé 2       Γöé 'Development vs Validation' Γöé 6750  Γöé 0            Γöé 0              Γöé
+Γöé 3       Γöé 'Within Validation'         Γöé 11175 Γöé 0            Γöé 0              Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+
+EXACT MATCHES
+No normalized exact matches found.
+
+FLAGGED NEAR-DUPLICATE PAIRS
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé (index) Γöé Comparison                Γöé Left          Γöé Right       Γöé Jaccard  Γöé Cosine   Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé 0       Γöé 'Training vs Development' Γöé 'TR-CEB-0003' Γöé 'CE02'      Γöé '0.8750' Γöé '0.9354' Γöé
+Γöé 1       Γöé 'Training vs Development' Γöé 'TR-CEB-0021' Γöé 'CE11'      Γöé '0.8750' Γöé '0.9354' Γöé
+Γöé 2       Γöé 'Training vs Validation'  Γöé 'TR-CEB-0042' Γöé 'VAL-CE010' Γöé '0.6923' Γöé '0.8682' Γöé
+Γöé 3       Γöé 'Training vs Development' Γöé 'TR-CEB-0017' Γöé 'CE09'      Γöé '0.7500' Γöé '0.8581' Γöé
+Γöé 4       Γöé 'Training vs Validation'  Γöé 'TR-CEB-0005' Γöé 'VAL-CE003' Γöé '0.5455' Γöé '0.8412' Γöé
+Γöé 5       Γöé 'Training vs Development' Γöé 'TR-MX-0005'  Γöé 'MX02'      Γöé '0.6364' Γöé '0.7778' Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+
+------------------------
+TR-CEB-0003 vs CE02
+Jaccard: 0.8750
+Cosine: 0.9354
+Left: Dili na motuyok ang bentilador sa lawak
+Right: Dili na motuyok ang bentilador sa among lawak.
+Labels: Electrical/Medium vs Electrical/Medium
+
+------------------------
+TR-CEB-0021 vs CE11
+Jaccard: 0.8750
+Cosine: 0.9354
+Left: Dili na masirado ang bintana sa lawak
+Right: Dili na masirado ang bintana sa among lawak.
+Labels: Structural/Medium vs Structural/Medium
+
+------------------------
+TR-CEB-0042 vs VAL-CE010
+Jaccard: 0.6923
+Cosine: 0.8682
+Left: Nagawas ang hugaw nga tubig sa kanal ug mikatag sa agianan
+Right: Nisaka ang hugaw nga tubig gikan sa kanal sa kasilyas ug mikatag sa agianan.
+Labels: Plumbing/High vs Plumbing/High
+
+------------------------
+TR-CEB-0017 vs CE09
+Jaccard: 0.7500
+Cosine: 0.8581
+Left: Hapit na matumba ang dako nga aparador duol sa mga estudyante
+Right: Hapit na matumba ang dakong aparador duol sa mga estudyante.
+Labels: Furniture/High vs Furniture/High
+
+------------------------
+TR-CEB-0005 vs VAL-CE003
+Jaccard: 0.5455
+Cosine: 0.8412
+Left: Naay aso gikan sa kahon sa kuryente
+Right: Naay aso ug bahong sunog gikan sa kahon sa kuryente duol sa hagdanan.
+Labels: Electrical/High vs Electrical/High
+
+------------------------
+TR-MX-0005 vs MX02
+Jaccard: 0.6364
+Cosine: 0.7778
+Left: Dili na moandar ang exhaust fan sa comfort room
+Right: Ang electric fan sa lecture room dili na moandar.
+Labels: Electrical/Medium vs Electrical/Medium
+
+FINAL AUDIT SUMMARY
+{
+  totalComparisons: 53025,
+  exactMatches: 0,
+  flaggedNearDuplicates: 6,
+  exactMatchCheck: 'PASS',
+  semanticReview: 'Pending',
+  independentLabelReview: 'Pending',
+  evaluationAuthorized: false
+}
+
+Lexical similarity cannot reliably detect translated or paraphrased semantic duplicates.
+All flagged pairs require human review.
