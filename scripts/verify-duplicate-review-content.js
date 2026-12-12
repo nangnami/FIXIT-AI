@@ -61,7 +61,7 @@ const challengeIDs = new Set(
     insufficientTextChallengePairs.map(pair => pair.id)
 );
 
-function parseCSV(text) {
+function parseCSV(text, expectedHeaders, filename) {
     text = text.replace(/^\uFEFF/, "");
 
     const rows = [];
@@ -138,10 +138,23 @@ function parseCSV(text) {
 
     const headers = rows.shift();
 
+    assert.ok(
+        headers.every(header => header.trim() !== ""),
+        `${filename}: Blank CSV header.`
+    );
+
     assert.equal(
-        new Set(headers).size,
+        new Set(
+            headers.map(header => header.toLowerCase())
+        ).size,
         headers.length,
-        "Duplicate CSV headers."
+        `${filename}: Duplicate CSV headers.`
+    );
+
+    assert.deepEqual(
+        headers,
+        expectedHeaders,
+        `${filename}: Exact header mismatch.`
     );
 
     return rows.map(values => {
@@ -161,11 +174,26 @@ function parseCSV(text) {
 }
 
 function readRows(filename) {
+    const expectedHeaders = worksheetSchemas.get(filename);
+
+    assert.ok(
+        expectedHeaders,
+        `Unknown worksheet: ${filename}`
+    );
+
+    const bytes = fs.readFileSync(
+        path.join(directory, filename)
+    );
+
+    const text = new TextDecoder(
+        "utf-8",
+        { fatal: true }
+    ).decode(bytes);
+
     const rows = parseCSV(
-        fs.readFileSync(
-            path.join(directory, filename),
-            "utf8"
-        )
+        text,
+        expectedHeaders,
+        filename
     );
 
     assert.equal(rows.length, 180, filename);
@@ -219,6 +247,54 @@ const reportFields = {
     "AI Category": "ai_category_name",
     "Status": "status"
 };
+
+const stage1Headers = [
+    "Pair ID",
+    ...["A", "B"].flatMap(side =>
+        Object.keys(reportFields).map(
+            label => `Report ${side} ${label}`
+        )
+    ),
+    "Observed Relationship",
+    "Evidence Sufficiency",
+    "Location Consistency",
+    "Natural Language A",
+    "Natural Language B",
+    "Reviewer Notes"
+];
+
+const stage2Headers = [
+    "Pair ID",
+    "Synthetic Incident Context",
+    "Reviewed Incident Identity",
+    "Review Decision",
+    "Reviewer Notes"
+];
+
+const originalHeaders = [
+    "Pair ID",
+    "Dataset",
+    "Category",
+    "Language Combination",
+    "Scenario",
+    "Proposed Incident Identity",
+    "Expected Handling",
+    "Source",
+    "Review Status"
+];
+
+const worksheetSchemas = new Map([
+    ["duplicate-reviewer-1.csv", stage1Headers],
+    ["duplicate-reviewer-2.csv", stage1Headers],
+    ["duplicate-context-reviewer-1.csv", stage2Headers],
+    ["duplicate-context-reviewer-2.csv", stage2Headers],
+    ["duplicate-original-labels.csv", originalHeaders]
+]);
+
+assert.equal(stage1Headers.length, 25);
+assert.equal(stage2Headers.length, 5);
+assert.equal(originalHeaders.length, 9);
+assert.equal(worksheetSchemas.size, 5);
 
 for (const reviewer of [1, 2]) {
     const filename = `duplicate-reviewer-${reviewer}.csv`;
@@ -316,6 +392,12 @@ console.table({
     ReviewFilesVerified: 5,
     TotalCSVRowsVerified: 900,
     ImmutableFieldsVerified: verifiedFields,
+    ExactHeadersVerified: true,
+    BlankHeadersRejected: true,
+    CaseInsensitiveDuplicateHeadersRejected: true,
+    StrictUTF8DecodingEnabled: true,
+    CaseSensitivePairIDsVerified: true,
+    RowReorderingAllowed: true,
     ReviewerAnswersModified: false,
     EvaluationAuthorized: false
 });

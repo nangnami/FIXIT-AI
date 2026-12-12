@@ -1,0 +1,154 @@
+{
+  "datasetVersion": "duplicate-active-status-v0.1",
+  "algorithm": "SHA-256",
+  "serialization": "JSON.stringify(pairs)",
+  "encoding": "UTF-8",
+  "datasetFingerprint": "fd17f381307134b5eef1ad291b5d43e8a4428a5f339bd8f0fc74660cdf574776",
+  "pairCount": 30,
+  "reportCount": 60,
+  "proposedDuplicates": 15,
+  "proposedNonDuplicates": 15,
+  "source": "synthetic-ai-generated",
+  "reviewStatus": "Pending",
+  "humanReviewCompleted": false,
+  "evaluationAuthorized": false,
+  "worksheetCount": 5,
+  "worksheetRows": 150,
+  "worksheetFields": 2070,
+  "blankHumanAnswerFields": 540,
+  "reviewerOrderMethod": "Deterministic SHA-256 sorting by reviewer and pair ID",
+  "reviewerOrdersDifferent": true,
+  "worksheetSchemas": [
+    {
+      "filename": "active-status-reviewer-1.csv",
+      "headers": [
+        "Pair ID",
+        "Report A ID",
+        "Report A Title",
+        "Report A Description",
+        "Report A Building",
+        "Report A Floor",
+        "Report A Room",
+        "Report A Category",
+        "Report A AI Category",
+        "Report A Status",
+        "Report B ID",
+        "Report B Title",
+        "Report B Description",
+        "Report B Building",
+        "Report B Floor",
+        "Report B Room",
+        "Report B Category",
+        "Report B AI Category",
+        "Report B Status",
+        "Observed Relationship",
+        "Evidence Sufficiency",
+        "Location Consistency",
+        "Natural Language A",
+        "Natural Language B",
+        "Reviewer Notes"
+      ],
+      "mutableFields": [
+        "Observed Relationship",
+        "Evidence Sufficiency",
+        "Location Consistency",
+        "Natural Language A",
+        "Natural Language B",
+        "Reviewer Notes"
+      ],
+      "rows": 30,
+      "initialFileSHA256": "79a4a6d6131de1fc02e163131e90228c73c402ddba61093ad3af8b2fc8585919"
+    },
+    {
+      "filename": "active-status-reviewer-2.csv",
+      "headers": [
+        "Pair ID",
+        "Report A ID",
+        "Report A Title",
+        "Report A Description",
+        "Report A Building",
+        "Report A Floor",
+        "Report A Room",
+        "Report A Category",
+        "Report A AI Category",
+        "Report A Status",
+        "Report B ID",
+        "Report B Title",
+        "Report B Description",
+        "Report B Building",
+        "Report B Floor",
+        "Report B Room",
+        "Report B Category",
+        "Report B AI Category",
+        "Report B Status",
+        "Observed Relationship",
+        "Evidence Sufficiency",
+        "Location Consistency",
+        "Natural Language A",
+        "Natural Language B",
+        "Reviewer Notes"
+      ],
+      "mutableFields": [
+        "Observed Relationship",
+        "Evidence Sufficiency",
+        "Location Consistency",
+        "Natural Language A",
+        "Natural Language B",
+        "Reviewer Notes"
+      ],
+      "rows": 30,
+      "initialFileSHA256": "497625832d5b61e3183f4c21025156699f7e96b50b12d050cb830396dce8e7a7"
+    },
+    {
+      "filename": "active-status-context-reviewer-1.csv",
+      "headers": [
+        "Pair ID",
+        "Synthetic Incident Context",
+        "Reviewed Incident Identity",
+        "Review Decision",
+        "Reviewer Notes"
+      ],
+      "mutableFields": [
+        "Reviewed Incident Identity",
+        "Review Decision",
+        "Reviewer Notes"
+      ],
+      "rows": 30,
+      "initialFileSHA256": "e8c0db94f303fa6d4e96fc20c4326a7dd52ccde4c7c384b7789262423c23b749"
+    },
+    {
+      "filename": "active-status-context-reviewer-2.csv",
+      "headers": [
+        "Pair ID",
+        "Synthetic Incident Context",
+        "Reviewed Incident Identity",
+        "Review Decision",
+        "Reviewer Notes"
+      ],
+      "mutableFields": [
+        "Reviewed Incident Identity",
+        "Review Decision",
+        "Reviewer Notes"
+      ],
+      "rows": 30,
+      "initialFileSHA256": "7e9ae5459e3e63f983fc006f7dee505a80ab2407fe92c5512a42abfde39c21c6"
+    },
+    {
+      "filename": "active-status-original-labels.csv",
+      "headers": [
+        "Pair ID",
+        "Dataset",
+        "Category",
+        "Language Combination",
+        "Scenario",
+        "Proposed Incident Identity",
+        "Expected Handling",
+        "Source",
+        "Review Status"
+      ],
+      "mutableFields": [],
+      "rows": 30,
+      "initialFileSHA256": "e4789a9ff914ec08253ecc77600f7ee38cd10ee81490430a521ca4ccee7ef409"
+    }
+  ]
+}
