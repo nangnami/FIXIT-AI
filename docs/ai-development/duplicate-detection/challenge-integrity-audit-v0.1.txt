@@ -1,0 +1,226 @@
+
+CATEGORY AND LABEL DISTRIBUTION
+┌────────────┬───────────┬──────────────┐
+│ (index)    │ Duplicate │ NonDuplicate │
+├────────────┼───────────┼──────────────┤
+│ Electrical │ 3         │ 3            │
+│ Plumbing   │ 3         │ 3            │
+│ Furniture  │ 3         │ 3            │
+│ Structural │ 3         │ 3            │
+│ Others     │ 3         │ 3            │
+└────────────┴───────────┴──────────────┘
+
+LANGUAGE COMBINATION DISTRIBUTION
+┌─────────────┬────────┐
+│ (index)     │ Values │
+├─────────────┼────────┤
+│ en-en       │ 5      │
+│ ceb-ceb     │ 5      │
+│ mixed-mixed │ 5      │
+│ en-ceb      │ 5      │
+│ en-mixed    │ 5      │
+│ ceb-mixed   │ 5      │
+└─────────────┴────────┘
+
+INDIVIDUAL LANGUAGE DISTRIBUTION
+┌─────────┬────────┐
+│ (index) │ Values │
+├─────────┼────────┤
+│ en      │ 20     │
+│ ceb     │ 20     │
+│ mixed   │ 20     │
+└─────────┴────────┘
+
+SCENARIO AND LABEL DISTRIBUTION
+┌─────────────────────────────┬───────────┬──────────────┐
+│ (index)                     │ Duplicate │ NonDuplicate │
+├─────────────────────────────┼───────────┼──────────────┤
+│ insufficient-target-text    │ 5         │ 5            │
+│ insufficient-candidate-text │ 5         │ 5            │
+│ insufficient-both-text      │ 5         │ 5            │
+└─────────────────────────────┴───────────┴──────────────┘
+
+EXPECTED HANDLING DISTRIBUTION
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ Target Manual Review │ 20     │
+│ Candidate Exclusion  │ 10     │
+└──────────────────────┴────────┘
+
+TOKEN CONDITION AUDIT
+┌─────────┬──────────────┬───────────────────────────────┬──────────────┬─────────────────┬────────────────────────┐
+│ (index) │ PairID       │ Scenario                      │ TargetTokens │ CandidateTokens │ ExpectedHandling       │
+├─────────┼──────────────┼───────────────────────────────┼──────────────┼─────────────────┼────────────────────────┤
+│ 0       │ 'DUP-CH-001' │ 'insufficient-target-text'    │ 1            │ 9               │ 'Target Manual Review' │
+│ 1       │ 'DUP-CH-002' │ 'insufficient-candidate-text' │ 7            │ 1               │ 'Candidate Exclusion'  │
+│ 2       │ 'DUP-CH-003' │ 'insufficient-both-text'      │ 1            │ 1               │ 'Target Manual Review' │
+│ 3       │ 'DUP-CH-004' │ 'insufficient-target-text'    │ 1            │ 7               │ 'Target Manual Review' │
+│ 4       │ 'DUP-CH-005' │ 'insufficient-candidate-text' │ 9            │ 1               │ 'Candidate Exclusion'  │
+│ 5       │ 'DUP-CH-006' │ 'insufficient-both-text'      │ 1            │ 1               │ 'Target Manual Review' │
+│ 6       │ 'DUP-CH-007' │ 'insufficient-candidate-text' │ 8            │ 1               │ 'Candidate Exclusion'  │
+│ 7       │ 'DUP-CH-008' │ 'insufficient-both-text'      │ 1            │ 1               │ 'Target Manual Review' │
+│ 8       │ 'DUP-CH-009' │ 'insufficient-target-text'    │ 1            │ 9               │ 'Target Manual Review' │
+│ 9       │ 'DUP-CH-010' │ 'insufficient-candidate-text' │ 8            │ 1               │ 'Candidate Exclusion'  │
+│ 10      │ 'DUP-CH-011' │ 'insufficient-both-text'      │ 1            │ 1               │ 'Target Manual Review' │
+│ 11      │ 'DUP-CH-012' │ 'insufficient-target-text'    │ 1            │ 9               │ 'Target Manual Review' │
+│ 12      │ 'DUP-CH-013' │ 'insufficient-both-text'      │ 1            │ 1               │ 'Target Manual Review' │
+│ 13      │ 'DUP-CH-014' │ 'insufficient-target-text'    │ 1            │ 5               │ 'Target Manual Review' │
+│ 14      │ 'DUP-CH-015' │ 'insufficient-candidate-text' │ 6            │ 1               │ 'Candidate Exclusion'  │
+│ 15      │ 'DUP-CH-016' │ 'insufficient-both-text'      │ 1            │ 1               │ 'Target Manual Review' │
+│ 16      │ 'DUP-CH-017' │ 'insufficient-target-text'    │ 1            │ 6               │ 'Target Manual Review' │
+│ 17      │ 'DUP-CH-018' │ 'insufficient-candidate-text' │ 5            │ 1               │ 'Candidate Exclusion'  │
+│ 18      │ 'DUP-CH-019' │ 'insufficient-target-text'    │ 1            │ 8               │ 'Target Manual Review' │
+│ 19      │ 'DUP-CH-020' │ 'insufficient-candidate-text' │ 6            │ 1               │ 'Candidate Exclusion'  │
+│ 20      │ 'DUP-CH-021' │ 'insufficient-both-text'      │ 1            │ 1               │ 'Target Manual Review' │
+│ 21      │ 'DUP-CH-022' │ 'insufficient-target-text'    │ 1            │ 6               │ 'Target Manual Review' │
+│ 22      │ 'DUP-CH-023' │ 'insufficient-candidate-text' │ 8            │ 1               │ 'Candidate Exclusion'  │
+│ 23      │ 'DUP-CH-024' │ 'insufficient-both-text'      │ 1            │ 1               │ 'Target Manual Review' │
+│ 24      │ 'DUP-CH-025' │ 'insufficient-candidate-text' │ 6            │ 1               │ 'Candidate Exclusion'  │
+│ 25      │ 'DUP-CH-026' │ 'insufficient-both-text'      │ 1            │ 1               │ 'Target Manual Review' │
+│ 26      │ 'DUP-CH-027' │ 'insufficient-target-text'    │ 1            │ 7               │ 'Target Manual Review' │
+│ 27      │ 'DUP-CH-028' │ 'insufficient-candidate-text' │ 6            │ 1               │ 'Candidate Exclusion'  │
+│ 28      │ 'DUP-CH-029' │ 'insufficient-both-text'      │ 1            │ 1               │ 'Target Manual Review' │
+│ 29      │ 'DUP-CH-030' │ 'insufficient-target-text'    │ 1            │ 7               │ 'Target Manual Review' │
+└─────────┴──────────────┴───────────────────────────────┴──────────────┴─────────────────┴────────────────────────┘
+
+REPEATED REPORT SIGNATURE GROUPS
+[
+  [
+    "DUP-CH-001-A",
+    "DUP-CH-003-A",
+    "DUP-CH-003-B",
+    "DUP-CH-004-A",
+    "DUP-CH-005-B",
+    "DUP-CH-006-B"
+  ],
+  [
+    "DUP-CH-001-B",
+    "DUP-CH-005-A"
+  ],
+  [
+    "DUP-CH-002-A",
+    "DUP-CH-004-B"
+  ],
+  [
+    "DUP-CH-002-B",
+    "DUP-CH-006-A"
+  ],
+  [
+    "DUP-CH-007-A",
+    "DUP-CH-010-A"
+  ],
+  [
+    "DUP-CH-007-B",
+    "DUP-CH-009-A",
+    "DUP-CH-011-A",
+    "DUP-CH-011-B"
+  ],
+  [
+    "DUP-CH-008-A",
+    "DUP-CH-008-B",
+    "DUP-CH-010-B",
+    "DUP-CH-012-A"
+  ],
+  [
+    "DUP-CH-009-B",
+    "DUP-CH-012-B"
+  ],
+  [
+    "DUP-CH-013-A",
+    "DUP-CH-013-B",
+    "DUP-CH-015-B",
+    "DUP-CH-016-A",
+    "DUP-CH-017-A",
+    "DUP-CH-018-B"
+  ],
+  [
+    "DUP-CH-014-A",
+    "DUP-CH-016-B"
+  ],
+  [
+    "DUP-CH-014-B",
+    "DUP-CH-018-A"
+  ],
+  [
+    "DUP-CH-015-A",
+    "DUP-CH-017-B"
+  ],
+  [
+    "DUP-CH-019-A",
+    "DUP-CH-021-A",
+    "DUP-CH-021-B",
+    "DUP-CH-022-A",
+    "DUP-CH-023-B",
+    "DUP-CH-024-B"
+  ],
+  [
+    "DUP-CH-019-B",
+    "DUP-CH-023-A"
+  ],
+  [
+    "DUP-CH-020-A",
+    "DUP-CH-022-B"
+  ],
+  [
+    "DUP-CH-020-B",
+    "DUP-CH-024-A"
+  ],
+  [
+    "DUP-CH-025-A",
+    "DUP-CH-028-A"
+  ],
+  [
+    "DUP-CH-025-B",
+    "DUP-CH-027-A",
+    "DUP-CH-029-A",
+    "DUP-CH-029-B"
+  ],
+  [
+    "DUP-CH-026-A",
+    "DUP-CH-026-B",
+    "DUP-CH-028-B",
+    "DUP-CH-030-A"
+  ],
+  [
+    "DUP-CH-027-B",
+    "DUP-CH-030-B"
+  ]
+]
+
+REPEATED PAIR SIGNATURE GROUPS
+[]
+
+CONFLICTING INCIDENT IDENTITY GROUPS
+[]
+
+CHALLENGE INTEGRITY SUMMARY
+┌──────────────────────────────┬────────┐
+│ (index)                      │ Values │
+├──────────────────────────────┼────────┤
+│ ChallengePairs               │ 30     │
+│ ChallengeReports             │ 60     │
+│ CombinedUniquePairIDs        │ 180    │
+│ CombinedUniqueReportIDs      │ 360    │
+│ ProposedDuplicates           │ 15     │
+│ ProposedNonDuplicates        │ 15     │
+│ UniqueReportSignatures       │ 20     │
+│ UniquePairSignatures         │ 30     │
+│ RepeatedReportGroups         │ 20     │
+│ RepeatedPairGroups           │ 0      │
+│ ConflictingIdentityGroups    │ 0      │
+│ ConflictingHandlingGroups    │ 0      │
+│ SchemaIntegrity              │ 'PASS' │
+│ DistributionIntegrity        │ 'PASS' │
+│ TokenConditionIntegrity      │ 'PASS' │
+│ MainDatasetHashVerified      │ true   │
+│ ChallengeDatasetHashVerified │ true   │
+│ HumanReviewCompleted         │ false  │
+│ DetectorEvaluationPerformed  │ false  │
+│ EvaluationAuthorized         │ false  │
+└──────────────────────────────┴────────┘
+
+MAIN SHA-256: 8270af4f3b0df4aa5f9d3b75c37d1bc2d0a771b39b568c88d16cfeb7c9d63fb5
+CHALLENGE SHA-256: 68babd310f1f20873d6946357832f4f1b4274cf5c77bd1a4c8b175d9adb4572b
+
+CHALLENGE DATASET INTEGRITY AUDIT PASSED

@@ -1,0 +1,546 @@
+
+DATASET VERSION
+duplicate-development-v0.2
+
+DATASET SHA-256
+8270af4f3b0df4aa5f9d3b75c37d1bc2d0a771b39b568c88d16cfeb7c9d63fb5
+
+CATEGORY DISTRIBUTION
+┌────────────┬───────────┬──────────────┬───────┐
+│ (index)    │ Duplicate │ NonDuplicate │ Total │
+├────────────┼───────────┼──────────────┼───────┤
+│ Electrical │ 15        │ 15           │ 30    │
+│ Plumbing   │ 15        │ 15           │ 30    │
+│ Furniture  │ 15        │ 15           │ 30    │
+│ Structural │ 15        │ 15           │ 30    │
+│ Others     │ 15        │ 15           │ 30    │
+└────────────┴───────────┴──────────────┴───────┘
+
+LANGUAGE COMBINATION DISTRIBUTION
+┌─────────────┬───────────┬──────────────┬───────┐
+│ (index)     │ Duplicate │ NonDuplicate │ Total │
+├─────────────┼───────────┼──────────────┼───────┤
+│ en-en       │ 13        │ 12           │ 25    │
+│ ceb-ceb     │ 12        │ 13           │ 25    │
+│ mixed-mixed │ 13        │ 12           │ 25    │
+│ en-ceb      │ 12        │ 13           │ 25    │
+│ en-mixed    │ 13        │ 12           │ 25    │
+│ ceb-mixed   │ 12        │ 13           │ 25    │
+└─────────────┴───────────┴──────────────┴───────┘
+
+INDIVIDUAL REPORT LANGUAGES
+┌─────────┬────────┐
+│ (index) │ Values │
+├─────────┼────────┤
+│ en      │ 100    │
+│ ceb     │ 100    │
+│ mixed   │ 100    │
+└─────────┴────────┘
+
+SCENARIO DISTRIBUTION
+┌─────────────────────────────────┬────────┐
+│ (index)                         │ Values │
+├─────────────────────────────────┼────────┤
+│ identical-description           │ 5      │
+│ paraphrase                      │ 14     │
+│ alternative-location-format     │ 5      │
+│ different-room                  │ 10     │
+│ different-asset-same-room       │ 30     │
+│ missing-room                    │ 5      │
+│ different-floor                 │ 10     │
+│ negation-and-different-asset    │ 1      │
+│ word-order                      │ 6      │
+│ category-disagreement           │ 5      │
+│ recurrence-after-resolution     │ 5      │
+│ cross-language                  │ 15     │
+│ cross-language-paraphrase       │ 6      │
+│ different-building              │ 5      │
+│ different-electrical-problem    │ 2      │
+│ missing-floor                   │ 5      │
+│ ai-category-fallback            │ 5      │
+│ negation-and-different-problem  │ 4      │
+│ different-plumbing-problem      │ 2      │
+│ missing-building                │ 4      │
+│ different-furniture-problem     │ 2      │
+│ different-structural-problem    │ 2      │
+│ different-miscellaneous-problem │ 2      │
+└─────────────────────────────────┴────────┘
+
+CROSS-PAIR EXACT TEXT MATCHES
+[
+  {
+    "ReportA": "DUP-EL-018-B",
+    "ReportB": "DUP-EL-028-A",
+    "LanguageA": "ceb",
+    "LanguageB": "ceb",
+    "Jaccard": 1,
+    "DescriptionA": "Guba ang suga sa classroom.",
+    "DescriptionB": "Guba ang suga sa classroom.",
+    "LocationA": {
+      "building": "science building",
+      "floor": "2",
+      "room": "205"
+    },
+    "LocationB": {
+      "building": "engineering building",
+      "floor": "2",
+      "room": "205"
+    },
+    "CategoryA": "Electrical",
+    "CategoryB": "Electrical",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-EL-020-B",
+    "ReportB": "DUP-EL-030-A",
+    "LanguageA": "ceb",
+    "LanguageB": "ceb",
+    "Jaccard": 1,
+    "DescriptionA": "Dili mosiga ang suga duol sa bintana.",
+    "DescriptionB": "Dili mosiga ang suga duol sa bintana.",
+    "LocationA": {
+      "building": "engineering building",
+      "floor": "2",
+      "room": "205"
+    },
+    "LocationB": {
+      "building": "engineering building",
+      "floor": "2",
+      "room": "205"
+    },
+    "CategoryA": "Electrical",
+    "CategoryB": "Electrical",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-PL-007-A",
+    "ReportB": "DUP-PL-030-A",
+    "LanguageA": "ceb",
+    "LanguageB": "ceb",
+    "Jaccard": 1,
+    "DescriptionA": "Dili mohubas ang tubig sa lababo.",
+    "DescriptionB": "Dili mohubas ang tubig sa lababo.",
+    "LocationA": {
+      "building": "science building",
+      "floor": "1",
+      "room": "105"
+    },
+    "LocationB": {
+      "building": "science building",
+      "floor": "1",
+      "room": "105"
+    },
+    "CategoryA": "Plumbing",
+    "CategoryB": "Plumbing",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-PL-011-B",
+    "ReportB": "DUP-PL-023-B",
+    "LanguageA": "mixed",
+    "LanguageB": "mixed",
+    "Jaccard": 1,
+    "DescriptionA": "Leaking ang faucet near the entrance.",
+    "DescriptionB": "Leaking ang faucet near the entrance.",
+    "LocationA": {
+      "building": "science building",
+      "floor": "1",
+      "room": "105"
+    },
+    "LocationB": {
+      "building": "science building",
+      "floor": "3",
+      "room": "105"
+    },
+    "CategoryA": "Plumbing",
+    "CategoryB": "Plumbing",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-PL-019-A",
+    "ReportB": "DUP-PL-025-A",
+    "LanguageA": "en",
+    "LanguageB": "en",
+    "Jaccard": 1,
+    "DescriptionA": "The sink drain is blocked.",
+    "DescriptionB": "The sink drain is blocked.",
+    "LocationA": {
+      "building": "science building",
+      "floor": "1",
+      "room": "105"
+    },
+    "LocationB": {
+      "building": "science building",
+      "floor": "1",
+      "room": "105"
+    },
+    "CategoryA": "Plumbing",
+    "CategoryB": "Plumbing",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-ST-009-A",
+    "ReportB": "DUP-ST-030-A",
+    "LanguageA": "ceb",
+    "LanguageB": "ceb",
+    "Jaccard": 1,
+    "DescriptionA": "Naay liki sa kisame sa classroom.",
+    "DescriptionB": "Naay liki sa kisame sa classroom.",
+    "LocationA": {
+      "building": "technology building",
+      "floor": "2",
+      "room": "208"
+    },
+    "LocationB": {
+      "building": "technology building",
+      "floor": "2",
+      "room": "208"
+    },
+    "CategoryA": "Structural",
+    "CategoryB": "Structural",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-ST-009-B",
+    "ReportB": "DUP-ST-030-A",
+    "LanguageA": "ceb",
+    "LanguageB": "ceb",
+    "Jaccard": 1,
+    "DescriptionA": "Naay liki sa kisame sa classroom.",
+    "DescriptionB": "Naay liki sa kisame sa classroom.",
+    "LocationA": {
+      "building": "technology building",
+      "floor": "3",
+      "room": "208"
+    },
+    "LocationB": {
+      "building": "technology building",
+      "floor": "2",
+      "room": "208"
+    },
+    "CategoryA": "Structural",
+    "CategoryB": "Structural",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-OT-006-A",
+    "ReportB": "DUP-OT-010-A",
+    "LanguageA": "ceb",
+    "LanguageB": "ceb",
+    "Jaccard": 1,
+    "DescriptionA": "Puno na ang basurahan duol sa pultahan.",
+    "DescriptionB": "Puno na ang basurahan duol sa pultahan.",
+    "LocationA": {
+      "building": "administration building",
+      "floor": "1",
+      "room": "103"
+    },
+    "LocationB": {
+      "building": "administration building",
+      "floor": "1",
+      "room": "103"
+    },
+    "CategoryA": "Others",
+    "CategoryB": "Others",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  }
+]
+
+CROSS-PAIR HIGH TOKEN OVERLAP
+[
+  {
+    "ReportA": "DUP-EL-018-B",
+    "ReportB": "DUP-EL-028-B",
+    "LanguageA": "ceb",
+    "LanguageB": "mixed",
+    "Jaccard": 1,
+    "DescriptionA": "Guba ang suga sa classroom.",
+    "DescriptionB": "Guba ang classroom light.",
+    "LocationA": {
+      "building": "science building",
+      "floor": "2",
+      "room": "205"
+    },
+    "LocationB": {
+      "building": "engineering building",
+      "floor": "4",
+      "room": "205"
+    },
+    "CategoryA": "Electrical",
+    "CategoryB": "Electrical",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-PL-011-A",
+    "ReportB": "DUP-PL-023-A",
+    "LanguageA": "mixed",
+    "LanguageB": "en",
+    "Jaccard": 1,
+    "DescriptionA": "Ang faucet near the entrance kay leaking.",
+    "DescriptionB": "The faucet near the entrance is leaking.",
+    "LocationA": {
+      "building": "science building",
+      "floor": "1",
+      "room": "105"
+    },
+    "LocationB": {
+      "building": "science building",
+      "floor": "1",
+      "room": "105"
+    },
+    "CategoryA": "Plumbing",
+    "CategoryB": "Plumbing",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-PL-011-A",
+    "ReportB": "DUP-PL-023-B",
+    "LanguageA": "mixed",
+    "LanguageB": "mixed",
+    "Jaccard": 1,
+    "DescriptionA": "Ang faucet near the entrance kay leaking.",
+    "DescriptionB": "Leaking ang faucet near the entrance.",
+    "LocationA": {
+      "building": "science building",
+      "floor": "1",
+      "room": "105"
+    },
+    "LocationB": {
+      "building": "science building",
+      "floor": "3",
+      "room": "105"
+    },
+    "CategoryA": "Plumbing",
+    "CategoryB": "Plumbing",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-PL-011-B",
+    "ReportB": "DUP-PL-023-A",
+    "LanguageA": "mixed",
+    "LanguageB": "en",
+    "Jaccard": 1,
+    "DescriptionA": "Leaking ang faucet near the entrance.",
+    "DescriptionB": "The faucet near the entrance is leaking.",
+    "LocationA": {
+      "building": "science building",
+      "floor": "1",
+      "room": "105"
+    },
+    "LocationB": {
+      "building": "science building",
+      "floor": "1",
+      "room": "105"
+    },
+    "CategoryA": "Plumbing",
+    "CategoryB": "Plumbing",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-FU-001-A",
+    "ReportB": "DUP-FU-012-A",
+    "LanguageA": "en",
+    "LanguageB": "mixed",
+    "Jaccard": 0.8571,
+    "DescriptionA": "The teacher's desk has a loose front leg.",
+    "DescriptionB": "Ang teacher's desk kay loose ang front leg.",
+    "LocationA": {
+      "building": "main academic building",
+      "floor": "3",
+      "room": "302"
+    },
+    "LocationB": {
+      "building": "main academic building",
+      "floor": "3",
+      "room": "302"
+    },
+    "CategoryA": "Furniture",
+    "CategoryB": "Furniture",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-FU-001-B",
+    "ReportB": "DUP-FU-012-A",
+    "LanguageA": "en",
+    "LanguageB": "mixed",
+    "Jaccard": 0.8571,
+    "DescriptionA": "The teacher's desk has a loose front leg.",
+    "DescriptionB": "Ang teacher's desk kay loose ang front leg.",
+    "LocationA": {
+      "building": "main academic building",
+      "floor": "3",
+      "room": "302"
+    },
+    "LocationB": {
+      "building": "main academic building",
+      "floor": "3",
+      "room": "302"
+    },
+    "CategoryA": "Furniture",
+    "CategoryB": "Furniture",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-PL-015-A",
+    "ReportB": "DUP-PL-024-B",
+    "LanguageA": "mixed",
+    "LanguageB": "mixed",
+    "Jaccard": 0.8333,
+    "DescriptionA": "Leaking ang water pipe under the sink.",
+    "DescriptionB": "Leaking ang water pipe under the laboratory sink.",
+    "LocationA": {
+      "building": "science building",
+      "floor": "1",
+      "room": "105"
+    },
+    "LocationB": {
+      "building": "science building",
+      "floor": "1",
+      "room": "105"
+    },
+    "CategoryA": "Plumbing",
+    "CategoryB": "Plumbing",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-PL-015-B",
+    "ReportB": "DUP-PL-024-B",
+    "LanguageA": "mixed",
+    "LanguageB": "mixed",
+    "Jaccard": 0.8333,
+    "DescriptionA": "Leaking ang water pipe under the sink.",
+    "DescriptionB": "Leaking ang water pipe under the laboratory sink.",
+    "LocationA": {
+      "building": "engineering building",
+      "floor": "1",
+      "room": "105"
+    },
+    "LocationB": {
+      "building": "science building",
+      "floor": "1",
+      "room": "105"
+    },
+    "CategoryA": "Plumbing",
+    "CategoryB": "Plumbing",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-PL-015-A",
+    "ReportB": "DUP-PL-028-B",
+    "LanguageA": "mixed",
+    "LanguageB": "mixed",
+    "Jaccard": 0.8,
+    "DescriptionA": "Leaking ang water pipe under the sink.",
+    "DescriptionB": "Leaking ang pipe under the sink.",
+    "LocationA": {
+      "building": "science building",
+      "floor": "1",
+      "room": "105"
+    },
+    "LocationB": {
+      "building": "science building",
+      "floor": "",
+      "room": "105"
+    },
+    "CategoryA": "Plumbing",
+    "CategoryB": "Plumbing",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-PL-015-B",
+    "ReportB": "DUP-PL-028-B",
+    "LanguageA": "mixed",
+    "LanguageB": "mixed",
+    "Jaccard": 0.8,
+    "DescriptionA": "Leaking ang water pipe under the sink.",
+    "DescriptionB": "Leaking ang pipe under the sink.",
+    "LocationA": {
+      "building": "engineering building",
+      "floor": "1",
+      "room": "105"
+    },
+    "LocationB": {
+      "building": "science building",
+      "floor": "",
+      "room": "105"
+    },
+    "CategoryA": "Plumbing",
+    "CategoryB": "Plumbing",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  },
+  {
+    "ReportA": "DUP-OT-017-A",
+    "ReportB": "DUP-OT-024-A",
+    "LanguageA": "en",
+    "LanguageB": "en",
+    "Jaccard": 0.8,
+    "DescriptionA": "The classroom has a persistent unpleasant smell.",
+    "DescriptionB": "The classroom has an unpleasant smell.",
+    "LocationA": {
+      "building": "administration building",
+      "floor": "1",
+      "room": "103"
+    },
+    "LocationB": {
+      "building": "administration building",
+      "floor": "1",
+      "room": "103"
+    },
+    "CategoryA": "Others",
+    "CategoryB": "Others",
+    "StatusA": "Pending",
+    "StatusB": "Pending"
+  }
+]
+
+SCENARIO REVIEW FLAGS
+┌─────────┐
+│ (index) │
+├─────────┤
+└─────────┘
+
+FINAL INTEGRITY AUDIT SUMMARY
+┌────────────────────────┬──────────────────────────────┐
+│ (index)                │ Values                       │
+├────────────────────────┼──────────────────────────────┤
+│ DatasetVersion         │ 'duplicate-development-v0.2' │
+│ Categories             │ 5                            │
+│ TotalPairs             │ 150                          │
+│ TotalReports           │ 300                          │
+│ DuplicatePairs         │ 75                           │
+│ NonDuplicatePairs      │ 75                           │
+│ UniquePairIDs          │ 150                          │
+│ UniqueReportIDs        │ 300                          │
+│ TotalComparisons       │ 44850                        │
+│ WithinPairComparisons  │ 150                          │
+│ WithinPairExactMatches │ 22                           │
+│ CrossPairComparisons   │ 44700                        │
+│ CrossPairExactMatches  │ 8                            │
+│ CrossPairHighOverlap   │ 11                           │
+│ ScenarioReviewFlags    │ 0                            │
+│ SchemaIntegrity        │ 'PASS'                       │
+│ DistributionIntegrity  │ 'PASS'                       │
+│ HumanReview            │ 'Pending'                    │
+│ EvaluationAuthorized   │ false                        │
+└────────────────────────┴──────────────────────────────┘
+
+DATASET INTEGRITY AUDIT COMPLETED
+Human review is required before evaluation.
