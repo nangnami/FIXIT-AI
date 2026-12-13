@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "baseline": "eb538c81dea1d209c7c9b7220760d0bd45298a5a",
+  "worksheets": {
+    "1:original:1": {
+      "rows": 180,
+      "sha256": "915d546f261277a214a7490796050bb5ebfb02900e4d62a7a27903713b606dfe"
+    },
+    "1:original:2": {
+      "rows": 180,
+      "sha256": "2f7dde94e578d6e0cf8b5c899e5b1eb3aad9e9c5c74e52df5fc9651004abe181"
+    },
+    "1:active:1": {
+      "rows": 30,
+      "sha256": "0f3ea21128fc7acd4c7b25d7eb2a001a84d34ef6d3c12e11b8d46afcb8e1ad91"
+    },
+    "1:active:2": {
+      "rows": 30,
+      "sha256": "03890447a9f584537649e91e69e768186d886d51280fc4032243616ea7eb705f"
+    },
+    "2:original:1": {
+      "rows": 180,
+      "sha256": "3312e406e7013cbcaa94ede567ae7eea22effc743f9183cae3d6e1d6cd304c27"
+    },
+    "2:original:2": {
+      "rows": 180,
+      "sha256": "e42f9c2ac62147574cd862ad08531027c7e2720d56857e20659f6168a4142148"
+    },
+    "2:active:1": {
+      "rows": 30,
+      "sha256": "7357984a5bed04d4d655d1da00dd60f999809c900cc9365555545f449caea492"
+    },
+    "2:active:2": {
+      "rows": 30,
+      "sha256": "eaffe9aa588a56820e1c3b48b896eeee0fead8f1bc6b6c21ff4db823dbbc42d0"
+    }
+  }
+}
