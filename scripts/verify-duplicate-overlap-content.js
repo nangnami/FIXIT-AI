@@ -5,6 +5,11 @@ import { resolve } from "node:path";
 import { TextDecoder } from "node:util";
 
 import {
+    insufficientTextChallengePairs,
+    challengeDatasetVersion
+} from "../tests/fixtures/duplicates/insufficient-text.js";
+
+import {
     duplicateDataset,
     duplicateDatasetVersion
 } from "../tests/fixtures/duplicates/index.js";
@@ -48,6 +53,14 @@ assert.equal(
     fingerprint(activeStatusChallengePairs),
     activeHash
 );
+
+assert.equal(
+    fingerprint(insufficientTextChallengePairs),
+    "68babd310f1f20873d6946357832f4f1b4274cf5c77bd1a4c8b175d9adb4572b"
+);
+
+assert.equal(insufficientTextChallengePairs.length, 30);
+assert.equal(challengeDatasetVersion, "duplicate-challenge-v0.1");
 
 assert.equal(duplicateDataset.length, 150);
 assert.equal(activeStatusChallengePairs.length, 30);
@@ -514,43 +527,228 @@ assert.deepEqual(locationCounts, {
     "Incomplete location": 1
 });
 
-const activeA = activeMap.get("DUP-AS-012-A");
-const mainB = mainMap.get("DUP-PL-008-A");
 
-assert.ok(activeA && mainB);
-
-const ra = activeA.report;
-const rb = mainB.report;
-
-const activeSimilarity = jaccard(
-    basicTokens(ra),
-    basicTokens(rb)
+const challengeMap = buildReportMap(
+    insufficientTextChallengePairs
 );
 
-assert.equal(activeSimilarity, 0.90);
+assert.equal(challengeMap.size, 60);
 
-const activeLocation = locationSimilarity(ra, rb);
+const allPairs = [
+    ...duplicateDataset,
+    ...insufficientTextChallengePairs,
+    ...activeStatusChallengePairs
+];
 
-assert.equal(activeLocation.hasConflict, true);
-assert.equal(activeLocation.score, 0);
+assert.equal(allPairs.length, 210);
+assert.equal(new Set(allPairs.map(p => p.id)).size, 210);
+
+const allReports = [
+    ...[...mainMap.values()].map(entry => ({
+        ...entry,
+        dataset: duplicateDatasetVersion
+    })),
+    ...[...challengeMap.values()].map(entry => ({
+        ...entry,
+        dataset: challengeDatasetVersion
+    })),
+    ...[...activeMap.values()].map(entry => ({
+        ...entry,
+        dataset: activeStatusDatasetVersion
+    }))
+];
+
+assert.equal(allReports.length, 420);
+assert.equal(
+    new Set(allReports.map(e => e.report.id)).size,
+    420
+);
+
+function fieldTokens(text) {
+    return new Set(
+        normalizeText(text ?? "")
+            .split(/\s+/)
+            .filter(Boolean)
+    );
+}
+
+function screenText(a, b) {
+    const na = normalizeText(a ?? "");
+    const nb = normalizeText(b ?? "");
+
+    if (!na || !nb) {
+        return { match: false, score: null };
+    }
+
+    const score = jaccard(
+        fieldTokens(a),
+        fieldTokens(b)
+    );
+
+    return {
+        match: na === nb || score >= 0.80,
+        exact: na === nb,
+        score
+    };
+}
+
+const combinedMatches = new Map();
+const descriptionMatches = new Map();
+const titleMatches = new Map();
+
+let activeComparisons = 0;
+
+for (let i = 0; i < allReports.length; i++) {
+    for (let j = i + 1; j < allReports.length; j++) {
+        const a = allReports[i];
+        const b = allReports[j];
+
+        if (
+            a.dataset !== activeStatusDatasetVersion &&
+            b.dataset !== activeStatusDatasetVersion
+        ) {
+            continue;
+        }
+
+        activeComparisons++;
+
+        const key = comparisonKey(
+            a.report.id,
+            b.report.id
+        );
+
+        const combined = screenText(
+            reportText(a.report),
+            reportText(b.report)
+        );
+
+        const description = screenText(
+            a.report.description,
+            b.report.description
+        );
+
+        const title = screenText(
+            a.report.title,
+            b.report.title
+        );
+
+        if (combined.match) {
+            combinedMatches.set(key, combined);
+        }
+
+        if (description.match) {
+            descriptionMatches.set(key, description);
+        }
+
+        if (title.match) {
+            titleMatches.set(key, title);
+        }
+    }
+}
+
+assert.equal(activeComparisons, 23370);
+
+const specifications = [
+    {
+        id: "AS-OV-001",
+        active: "DUP-AS-012-A",
+        main: "DUP-PL-008-A",
+        type: "HighOverlap",
+        score: 0.90,
+        digits: 2,
+        conflicts: ["building", "floor", "room"]
+    },
+    {
+        id: "AS-OV-002",
+        active: "DUP-AS-004-B",
+        main: "DUP-EL-006-A",
+        type: "DescriptionHighOverlap",
+        score: 0.875,
+        digits: 3,
+        conflicts: ["room"]
+    },
+    {
+        id: "AS-OV-003",
+        active: "DUP-AS-030-A",
+        main: "DUP-OT-016-B",
+        type: "DescriptionHighOverlap",
+        score: 0.875,
+        digits: 3,
+        conflicts: ["floor", "room"]
+    }
+];
+
+const expectedCombinedKeys = new Set([
+    comparisonKey(
+        specifications[0].active,
+        specifications[0].main
+    )
+]);
+
+const expectedDescriptionKeys = new Set(
+    specifications.map(spec =>
+        comparisonKey(spec.active, spec.main)
+    )
+);
 
 assert.deepEqual(
-    activeLocation.conflictingFields,
-    ["building", "floor", "room"]
+    new Set(combinedMatches.keys()),
+    expectedCombinedKeys
 );
 
-const activeExpected = new Map([
-    ["AS-OV-001", [
-        "AS-OV-001",
+assert.deepEqual(
+    new Set(descriptionMatches.keys()),
+    expectedDescriptionKeys
+);
+
+assert.equal(titleMatches.size, 0);
+
+const activeExpected = new Map();
+
+for (const spec of specifications) {
+    const a = activeMap.get(spec.active);
+    const b = mainMap.get(spec.main);
+
+    assert.ok(a && b);
+
+    const ra = a.report;
+    const rb = b.report;
+
+    const key = comparisonKey(ra.id, rb.id);
+
+    const match = spec.type === "HighOverlap"
+        ? combinedMatches.get(key)
+        : descriptionMatches.get(key);
+
+    assert.ok(match);
+    assert.equal(match.exact, false);
+    assert.equal(match.score, spec.score);
+
+    if (spec.type === "DescriptionHighOverlap") {
+        assert.ok(!combinedMatches.has(key));
+    }
+
+    const location = locationSimilarity(ra, rb);
+
+    assert.equal(location.hasConflict, true);
+    assert.equal(location.score, 0);
+
+    assert.deepEqual(
+        location.conflictingFields,
+        spec.conflicts
+    );
+
+    activeExpected.set(spec.id, [
+        spec.id,
         activeStatusDatasetVersion,
         duplicateDatasetVersion,
-        "HighOverlap",
-        activeA.pairID,
-        mainB.pairID,
+        spec.type,
+        a.pairID,
+        b.pairID,
         ra.id,
         rb.id,
-        activeA.category,
-        mainB.category,
+        ra.category_name,
+        rb.category_name,
         ra.language,
         rb.language,
         ra.title,
@@ -565,11 +763,15 @@ const activeExpected = new Map([
         rb.room,
         ra.status,
         rb.status,
-        activeSimilarity.toFixed(2),
+        match.score.toFixed(spec.digits),
         "Conflict",
-        activeLocation.conflictingFields.join("; ")
-    ]]
-]);
+        location.conflictingFields.join("; ")
+    ]);
+}
+
+assert.equal(activeExpected.size, 3);
+
+console.log("PASS: Complete active overlap set recalculated");
 
 const relationships = new Set([
     "Same Incident",
@@ -699,9 +901,9 @@ verifyWorksheet(
     activeExpected
 );
 
-assert.equal(immutableFields, 464);
-assert.equal(mutableFields, 60);
-assert.equal(completion.length, 20);
+assert.equal(immutableFields, 518);
+assert.equal(mutableFields, 66);
+assert.equal(completion.length, 22);
 
 console.log("\nOVERLAP COMPLETION RECORDS");
 console.table(completion);
@@ -709,11 +911,16 @@ console.table(completion);
 console.log("\nOVERLAP CONTENT VERIFICATION SUMMARY");
 
 console.table({
-    DatasetFingerprintsVerified: 2,
+    DatasetFingerprintsVerified: 3,
     OriginalOverlapSetRecalculated: true,
     OriginalExactMatches: recalculatedExact,
     OriginalHighOverlapMatches: recalculatedSimilar,
     KnownActiveOverlapRecalculated: true,
+    CompleteActiveOverlapSetRecalculated: true,
+    ActiveStatusComparisons: activeComparisons,
+    ActiveCombinedOverlapMatches: combinedMatches.size,
+    ActiveDescriptionOverlapMatches: descriptionMatches.size,
+    ActiveTitleOverlapMatches: titleMatches.size,
     OriginalOverlapRows: mainExpected.size,
     ActiveStatusOverlapRows: activeExpected.size,
     TotalOverlapRows: completion.length,

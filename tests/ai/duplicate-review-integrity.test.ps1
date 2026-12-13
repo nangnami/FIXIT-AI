@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $root = (Resolve-Path (
     Join-Path $PSScriptRoot "../.."
@@ -221,6 +221,10 @@ function Replace-Header {
     )
 }
 
+# Ensure consistent decoding of Node.js output on Windows.
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+
 function Assert-SummaryValue {
     param(
         [string]$Output,
@@ -419,8 +423,8 @@ try {
             $overlapVerifier $d `
             "OVERLAP CONTENT VERIFIED"
 
-        Assert-SummaryValue $output "BlankReviewRecords" "20"
-        Assert-SummaryValue $output "BlankAnswerFields" "60"
+        Assert-SummaryValue $output "BlankReviewRecords" "22"
+        Assert-SummaryValue $output "BlankAnswerFields" "66"
     }
 
     Invoke-Test "12 - Original overlap row reordering" {
@@ -726,8 +730,8 @@ try {
             $overlapVerifier $d `
             "OVERLAP CONTENT VERIFIED"
 
-        Assert-SummaryValue $output "CompleteReviewRecords" "20"
-        Assert-SummaryValue $output "PopulatedAnswerFields" "60"
+        Assert-SummaryValue $output "CompleteReviewRecords" "22"
+        Assert-SummaryValue $output "PopulatedAnswerFields" "66"
         Assert-SummaryValue $output "BlankAnswerFields" "0"
         Assert-SummaryValue $output "ReconciliationCompleted" "false"
         Assert-SummaryValue $output "EvaluationAuthorized" "false"
