@@ -786,3 +786,108 @@
     font-size: 12px;
     font-weight: 600;
 }
+
+
+/* Organized AI explanation */
+
+.ai-organized-explanation {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+}
+
+.ai-explanation-section {
+    padding: 14px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.ai-explanation-section h4 {
+    margin: 0 0 6px;
+    color: #0f766e;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ai-explanation-section p {
+    margin: 0;
+    color: #334155;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.ai-explanation-note {
+    padding: 12px 14px;
+    border-left: 3px solid #0d9488;
+    background: #f0fdfa;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.6;
+    border-radius: 6px;
+}
+
+.ai-technical-details {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.ai-technical-details > summary {
+    padding: 14px 16px;
+    cursor: pointer;
+    color: #0f766e;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ai-technical-content {
+    padding: 0 16px 16px;
+}
+
+.ai-technical-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.ai-technical-row strong {
+    color: #334155;
+    overflow-wrap: anywhere;
+}
+
+.ai-score-note {
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 12px 0;
+}
+
+.ai-original-explanation {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.ai-original-explanation summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+@media (max-width: 480px) {
+    .ai-explanation-section {
+        padding: 12px;
+    }
+
+    .ai-technical-row {
+        flex-direction: column;
+    }
+}
