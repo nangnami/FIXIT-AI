@@ -1,51 +1,33 @@
-﻿import { trainingData } from "../data/maintenance-training.js";
-import { NaiveBayes, tokenize } from "./naive-bayes.js";
+import { createCNBClassifier } from "../ml/classifiers/tfidf-complement-nb.js";
 import { validateAIResult } from "./ai-contract.js";
 
-const categoryModel = new NaiveBayes()
-    .train(trainingData, "category");
-
-const priorityModel = new NaiveBayes()
-    .train(trainingData, "priority");
+const classifier = createCNBClassifier({
+    "normalizeVocabulary": true,
+    "removeStopWords": true,
+    "includeBigrams": false,
+    "normalizeVectors": false,
+    "normalizeWeights": false,
+    "alpha": 1
+});
 
 export function analyzeWithML(report) {
-    const title = String(report.title || "").trim();
-    const description = String(report.description || "").trim();
-
-    const text = `${title} ${description}`;
-
-    const recognizedWords = tokenize(text).filter(
-        word => categoryModel.vocabulary.has(word)
-    );
-
-    if (new Set(recognizedWords).size < 2) {
-        throw new Error(
-            "Insufficient recognized vocabulary. Manual review required."
-        );
-    }
-
-    const category = categoryModel.predict(text);
-    const priority = priorityModel.predict(text);
-
-    const categoryScore =
-        (category.probability * 100).toFixed(1);
-
-    const priorityScore =
-        (priority.probability * 100).toFixed(1);
+    const result = classifier.analyze(report);
 
     const reason = [
-        "[NAIVE BAYES ML]",
-        `Predicted category: ${category.label}.`,
-        `Predicted priority: ${priority.label}.`,
-        `Category model score: ${categoryScore}%.`,
-        `Priority model score: ${priorityScore}%.`,
-        "Based on learned word probabilities from labeled training samples.",
+        "[MULTILINGUAL COMPLEMENT NAIVE BAYES]",
+        "Predicted category: " + result.category + ".",
+        "Predicted priority: " + result.priority + ".",
+        "Category model score: " +
+            (result.categoryScore * 100).toFixed(1) + "%.",
+        "Priority model score: " +
+            (result.priorityScore * 100).toFixed(1) + "%.",
+        "Uses multilingual text preprocessing and TF-IDF features.",
         "Experimental recommendation only. Maintenance staff must verify the actual condition and urgency."
     ].join(" ");
 
     return validateAIResult({
-        category: category.label,
-        priority: priority.label,
+        category: result.category,
+        priority: result.priority,
         reason,
         provider: "naive-bayes"
     });
