@@ -208,6 +208,12 @@ async function loadReport() {
 
         renderAI(data.report);
 
+        renderIntelligence(
+            data.report,
+            data.intelligence,
+            data.permissions
+        );
+
         renderFeedback(data.report);
 
         renderHistory(data.history || []);
@@ -1669,3 +1675,249 @@ document.addEventListener("DOMContentLoaded", () => {
         refreshIcons();
     }
 });
+
+
+function renderIntelligence(report, intelligence, permissions) {
+
+    const card = document.getElementById("intelligenceCard");
+    const container = document.getElementById("intelligenceContent");
+
+    card.classList.add("hidden");
+    container.replaceChildren();
+
+    if (permissions?.can_manage !== true) return;
+
+    card.classList.remove("hidden");
+
+    function element(tag, className, text) {
+        const node = document.createElement(tag);
+
+        if (className) node.className = className;
+
+        if (text !== undefined) {
+            node.textContent = String(text);
+        }
+
+        return node;
+    }
+
+    function section(title) {
+        const block = element("section", "intel-section");
+
+        block.append(
+            element("h3", "intel-heading", title)
+        );
+
+        container.append(block);
+
+        return block;
+    }
+
+    function message(parent, text) {
+        parent.append(
+            element("p", "intel-message", text)
+        );
+    }
+
+    function similarity(parent, value) {
+        if (
+            typeof value !== "number" ||
+            !Number.isFinite(value) ||
+            value < 0 ||
+            value > 1
+        ) {
+            message(parent, "Similarity unavailable");
+            return;
+        }
+
+        const percentage = Math.round(value * 100);
+
+        parent.append(
+            element(
+                "span",
+                "intel-score",
+                percentage + "% similarity"
+            )
+        );
+
+        const meter = element("progress", "intel-meter");
+
+        meter.max = 100;
+        meter.value = percentage;
+
+        meter.setAttribute(
+            "aria-label",
+            "Similarity score"
+        );
+
+        parent.append(meter);
+    }
+
+    function reportLink(parent, item) {
+        if (
+            typeof item.report_id !== "string" ||
+            !item.report_id.trim()
+        ) return;
+
+        const link = element(
+            "a",
+            "intel-link",
+            "View report"
+        );
+
+        link.href =
+            "/pages/report-details.html?id=" +
+            encodeURIComponent(item.report_id) +
+            "&source=all";
+
+        parent.append(link);
+    }
+
+    const notice = element(
+        "div",
+        "intel-notice",
+        "Experimental decision support. Verify all recommendations before taking action."
+    );
+
+    container.append(notice);
+
+    const priority = section("Priority Assessment");
+
+    const validPriority =
+        report.ai_status === "Completed" &&
+        ["Low", "Medium", "High"].includes(
+            report.ai_priority
+        );
+
+    priority.append(
+        element(
+            "strong",
+            "intel-priority",
+            validPriority
+                ? report.ai_priority
+                : "Awaiting analysis"
+        )
+    );
+
+    message(
+        priority,
+        "Suggested priority from the classification model. Official priority remains subject to staff review."
+    );
+
+    if (intelligence?.status !== "Available") {
+        message(
+            container,
+            "Duplicate detection and historical case retrieval are currently unavailable."
+        );
+
+        return;
+    }
+
+    const duplicates = section(
+        "Potential Duplicate Reports"
+    );
+
+    const candidates = Array.isArray(
+        intelligence.duplicate_candidates
+    ) ? intelligence.duplicate_candidates : [];
+
+    if (!candidates.length) {
+        message(
+            duplicates,
+            "No potential duplicates found within the searched reports."
+        );
+    }
+
+    for (const item of candidates) {
+        const block = element("article", "intel-item");
+
+        block.append(
+            element(
+                "strong",
+                "intel-reference",
+                item.report_number || "Related report"
+            )
+        );
+
+        similarity(block, item.score);
+
+        message(
+            block,
+            item.decision || "Manual review required"
+        );
+
+        reportLink(block, item);
+
+        duplicates.append(block);
+    }
+
+    const cases = section("Similar Resolved Cases");
+
+    const historical = Array.isArray(
+        intelligence.similar_cases
+    ) ? intelligence.similar_cases : [];
+
+    if (!historical.length) {
+        message(
+            cases,
+            "No sufficiently similar resolved cases found."
+        );
+    }
+
+    for (const item of historical) {
+        const block = element("article", "intel-item");
+
+        block.append(
+            element(
+                "strong",
+                "intel-reference",
+                item.report_number || "Historical case"
+            ),
+            element(
+                "h4",
+                "intel-case-title",
+                item.title || "Resolved maintenance report"
+            )
+        );
+
+        similarity(block, item.similarity);
+
+        block.append(
+            element(
+                "span",
+                "details-label",
+                "Previous resolution"
+            ),
+            element(
+                "p",
+                "intel-solution",
+                item.suggested_solution ||
+                "No resolution available."
+            )
+        );
+
+        reportLink(block, item);
+
+        cases.append(block);
+    }
+
+    const scope = intelligence.search_scope;
+
+    if (scope) {
+        message(
+            container,
+            "Search scope: " +
+            Number(scope.active_reports || 0) +
+            " active reports and " +
+            Number(scope.resolved_reports || 0) +
+            " resolved reports."
+        );
+
+        if (scope.active_truncated || scope.resolved_truncated) {
+            message(
+                container,
+                "Search limited to recent records. Additional matches may exist."
+            );
+        }
+    }
+}

@@ -1,3 +1,4 @@
+import { getMaintenanceIntelligence } from "../services/maintenance-intelligence.js";
 ﻿import { randomUUID } from "node:crypto";
 
 import {
@@ -1034,6 +1035,29 @@ export async function getReportDetails(req, res) {
             ...reportData
         } = report;
 
+        
+let intelligence = null;
+
+        if (canManageReports) {
+            try {
+                intelligence =
+                    await getMaintenanceIntelligence(
+                        db, report
+                    );
+            } catch (error) {
+                console.error(
+                    "Maintenance intelligence unavailable."
+                );
+
+                intelligence = {
+                    status: "Unavailable",
+                    requires_human_verification: true,
+                    duplicate_candidates: [],
+                    similar_cases: []
+                };
+            }
+        }
+
         const formattedHistory = (history || [])
             .map(item => ({
 
@@ -1080,6 +1104,8 @@ export async function getReportDetails(req, res) {
             },
 
             history: formattedHistory,
+
+            ...(canManageReports ? { intelligence } : {}),
 
             permissions: {
 
